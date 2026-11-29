@@ -144,9 +144,13 @@ Ví dụ điểm dự báo +1 giờ trong mảng `predictions`.
 | Đăng nhập | `POST /auth/change-password` | `{ currentPassword, newPassword }` → `204`. Đăng nhập lại sau khi đổi. |
 | Công khai | `POST /auth/forgot-password` | `{ email }` → `202` khi dịch vụ gửi đã được cấu hình. Dùng chung thông báo cho mọi email. |
 | Công khai | `POST /auth/reset-password` | `{ token, newPassword }` → `204`. Mã gửi qua email, dùng một lần trong 30 phút. |
+| ADMIN | `GET /admin/users` | `200` danh sách tài khoản. Hỗ trợ `search, role, status, page, pageSize`. |
+| ADMIN | `GET /admin/users/{id}` | `200` hồ sơ theo ID. Trả `404` nếu không tìm thấy. |
 | ADMIN | `PATCH /admin/users/{id}/status` | `{ locked: true }` để khóa `USER`, `false` để mở khóa. Trả `200` hồ sơ. |
 
-Hồ sơ gồm `id, email, displayName, role, status, createdAt`. Vai trò gồm `USER, ADMIN`, trạng thái gồm `ACTIVE, LOCKED`. Mật khẩu mới dài 12–128 ký tự. `displayName` tối đa 100 ký tự. Đổi hoặc đặt lại mật khẩu thu hồi các phiên. API khóa người dùng cần ID mà Admin đã biết.
+Hồ sơ gồm `id, email, displayName, role, status, createdAt`. Vai trò gồm `USER, ADMIN`, trạng thái gồm `ACTIVE, LOCKED`. Mật khẩu mới dài 12–128 ký tự. `displayName` tối đa 100 ký tự. Đổi hoặc đặt lại mật khẩu thu hồi các phiên. Khi khóa tài khoản `USER`, backend thu hồi toàn bộ phiên đăng nhập. Mở khóa cho phép người dùng đăng nhập lại.
+
+Danh sách Admin tìm theo một phần email hoặc tên hiển thị, không phân biệt chữ hoa và chữ thường. Kết quả xếp tài khoản mới nhất trước. Phản hồi gồm `page, pageSize, hasNextPage, items`. Trang bắt đầu từ 1, mặc định 20 và tối đa 50 mục mỗi trang. Dùng `role=USER&status=ACTIVE` để chọn tài khoản đủ điều kiện phân công kiểm duyệt viên. Ví dụ `GET /api/v1/admin/users?search=example&role=USER&status=ACTIVE&page=1`.
 
 Ví dụ đăng nhập bằng tài khoản thử đã được đăng ký, sau đó lấy hồ sơ bằng `accessToken` nhận được.
 

@@ -15,6 +15,8 @@ public static class AccountStatuses
 public sealed record AccountProfile(
     long Id, string Email, string DisplayName, string Role, string Status, DateTimeOffset CreatedAt);
 
+public sealed record AccountProfilePage(int Page, int PageSize, bool HasNextPage, IReadOnlyList<AccountProfile> Items);
+
 public sealed record LoginSession(string AccessToken, string TokenType, DateTimeOffset ExpiresAt, AccountProfile User);
 
 public sealed record AccountIdentity(Guid SessionId, long UserId, string Role);

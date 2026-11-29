@@ -111,6 +111,7 @@ Với giờ thử trên và bộ `backtest-2022-h2`, dự báo dự kiến lần
 - Đăng ký rồi đăng nhập. Dùng `user.role` để hiển thị chức năng quản trị toàn hệ thống. Kiểm duyệt viên khu vực vẫn có role `USER`. Gọi `GET /api/v1/moderation/queue?pageSize=1` với Bearer token để xác nhận quyền truy cập màn hình kiểm duyệt.
 - Tạo bài với khu vực Hải Phòng, kiểm tra trạng thái `PENDING` ở **Bài của tôi**, rồi dùng tài khoản ADMIN để duyệt.
 - Sau khi bài xuất bản, thử bình luận, gửi báo cáo và theo dõi khu vực. Xác nhận bình luận mới xuất hiện ngay và bài xuất hiện trong **Bảng tin theo dõi**. Nếu Admin ẩn bình luận, khách không còn thấy bình luận đó.
+- Với màn hình quản lý người dùng, dùng `GET /api/v1/admin/users` để tìm theo email hoặc tên và lọc vai trò, trạng thái. Lấy ID từ danh sách để mở hồ sơ, khóa hoặc mở khóa. Dùng `role=USER&status=ACTIVE` khi chọn kiểm duyệt viên.
 - Với màn hình Admin, thử cấp quyền kiểm duyệt tại một tỉnh, rồi đăng nhập bằng tài khoản vừa được phân công. Kiểm tra hàng chờ và ảnh bài chưa xuất bản trong tỉnh và các địa phương con. Khi Admin thu hồi hết phân công, làm mới màn hình và xử lý phản hồi `403`.
 - Tải hàng đợi báo cáo, gửi quyết định cùng lý do và mở lịch sử Admin để xem người xử lý, thời điểm và lý do. Nếu quyết định trả `409`, tải lại hàng chờ vì nội dung hoặc báo cáo đã đổi trạng thái.
 - Khi thử quên mật khẩu, xác nhận SMTP đã được cấu hình. Luồng dùng mã đặt lại đã qua kiểm thử tích hợp. Gửi email qua SMTP thật còn cần kiểm tra.

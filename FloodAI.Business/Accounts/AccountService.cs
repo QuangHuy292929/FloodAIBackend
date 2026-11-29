@@ -78,9 +78,35 @@ public sealed class AccountService(
             .ExecuteDeleteAsync(cancellationToken);
 
     public Task<AccountProfile?> GetProfileAsync(long userId, CancellationToken cancellationToken) =>
-        dbContext.Users.AsNoTracking().Where(user => user.Id == userId)
-            .Select(user => new AccountProfile(user.Id, user.Email, user.DisplayName, user.Role, user.Status, user.CreatedAt))
-            .SingleOrDefaultAsync(cancellationToken);
+        Profiles(dbContext.Users.AsNoTracking().Where(user => user.Id == userId)).SingleOrDefaultAsync(cancellationToken);
+
+    public async Task<AccountProfilePage> ListProfilesAsync(string? search, string? role, string? status,
+        int page, int pageSize, CancellationToken cancellationToken)
+    {
+        var users = dbContext.Users.AsNoTracking();
+        if (role is not null)
+            users = users.Where(user => user.Role == role);
+        if (status is not null)
+            users = users.Where(user => user.Status == status);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
+            var pattern = $"%{term}%";
+            users = users.Where(user => EF.Functions.ILike(user.Email, pattern, @"\") ||
+                EF.Functions.ILike(user.DisplayName, pattern, @"\"));
+        }
+
+        var items = await Profiles(users.OrderByDescending(user => user.CreatedAt).ThenByDescending(user => user.Id)
+                .Skip((page - 1) * pageSize).Take(pageSize + 1)).ToListAsync(cancellationToken);
+        var hasNextPage = items.Count > pageSize;
+        if (hasNextPage)
+            items.RemoveAt(pageSize);
+
+        return new AccountProfilePage(page, pageSize, hasNextPage, items);
+    }
+
+    private static IQueryable<AccountProfile> Profiles(IQueryable<User> users) =>
+        users.Select(user => new AccountProfile(user.Id, user.Email, user.DisplayName, user.Role, user.Status, user.CreatedAt));
 
     public async Task<AccountProfile?> UpdateProfileAsync(
         long userId, string displayName, CancellationToken cancellationToken)

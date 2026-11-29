@@ -16,6 +16,7 @@ from multi_basin_smoke import app
 
 PRIOR = "20261126170531_AddHydrologyMetadata"
 CURRENT = "20261129041017_AddMultiBasinForecastRegistry"
+ASSIGNMENTS = "20261129050415_AddAreaModeratorAssignments"
 FLAGS = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 ROOT = Path(__file__).resolve().parents[1]
 DLL = ROOT / "FloodAI.Api/bin/Debug/net10.0/FloodAI.Api.dll"
@@ -153,6 +154,60 @@ def exercise_http(base, sql, output):
     return sum(len(operations) for operations in openapi["paths"].values())
 
 
+def exercise_assignments(base, sql):
+    def login(name):
+        return call(base, "/api/v1/auth/login", method="POST",
+                    body={"email": f"{name}@example.test", "password": "local revision3 smoke test password"})
+
+    admin = login("admin")
+    author = login("author")
+    other = login("other")
+    admin_token = admin["accessToken"]
+    author_token = author["accessToken"]
+    user_id = author["user"]["id"]
+    other_id = other["user"]["id"]
+    area_id = int(sql("SELECT id FROM areas WHERE code='revision'"))
+    other_area_id = int(sql(
+        "INSERT INTO areas (code,name,level,is_active) VALUES ('revision_two','Revision Two','PROVINCE',true) RETURNING id"))
+    inactive_area_id = int(sql(
+        "INSERT INTO areas (code,name,level,is_active) VALUES ('inactive','Inactive','PROVINCE',false) RETURNING id"))
+    path = f"/api/v1/admin/areas/{area_id}/moderators"
+    target = path + f"/{user_id}"
+    call(base, path, 401)
+    call(base, path, 403, token=author_token)
+    call(base, target, 403, "PUT", token=author_token)
+    call(base, target, 403, "DELETE", token=author_token)
+    call(base, "/api/v1/admin/areas/999999/moderators", 404, token=admin_token)
+    call(base, f"/api/v1/admin/areas/{inactive_area_id}/moderators/{user_id}", 404, "PUT", token=admin_token)
+    call(base, path + "/999999", 404, "PUT", token=admin_token)
+    call(base, path + f"/{admin['user']['id']}", 404, "PUT", token=admin_token)
+    assert call(base, path, token=admin_token) == []
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        requests = [pool.submit(call, base, target, 204, "PUT", token=admin_token) for _ in range(2)]
+        for request in requests:
+            request.result()
+    assigned = call(base, path, token=admin_token)
+    assert len(assigned) == 1
+    assert assigned[0]["userId"] == user_id and assigned[0]["assignedById"] == admin["user"]["id"]
+    assert assigned[0]["areaId"] == area_id and assigned[0]["assignedAt"]
+    assert sql(f"SELECT count(*) FROM area_moderator_assignments WHERE area_id={area_id} AND user_id={user_id}") == "1"
+    assert login("author")["user"]["role"] == "USER"
+    call(base, path + f"/{other_id}", 204, "PUT", token=admin_token)
+    second = f"/api/v1/admin/areas/{other_area_id}/moderators"
+    call(base, second + f"/{user_id}", 204, "PUT", token=admin_token)
+    assert {entry["userId"] for entry in call(base, path, token=admin_token)} == {user_id, other_id}
+    assert [entry["userId"] for entry in call(base, second, token=admin_token)] == [user_id]
+
+    for _ in range(2):
+        call(base, target, 204, "DELETE", token=admin_token)
+    assert [entry["userId"] for entry in call(base, path, token=admin_token)] == [other_id]
+    assert sql(f"SELECT count(*) FROM area_moderator_assignments WHERE user_id={user_id} AND area_id={area_id}"
+               f" AND revoked_at IS NOT NULL AND revoked_by_id={admin['user']['id']}") == "1"
+    call(base, target, 204, "PUT", token=admin_token)
+    assert sql(f"SELECT count(*) FROM area_moderator_assignments WHERE user_id={user_id} AND area_id={area_id}") == "2"
+
+
 def main(ef, output):
     with tempfile.TemporaryDirectory(prefix="floodai-revision3-") as folder:
         working = Path(folder)
@@ -203,10 +258,15 @@ def main(ef, output):
             timestamp = sql("SELECT published_at FROM forecast_registry_documents")
             run("dotnet", str(DLL), "--publish-forecast-registry", str(published))
             assert sql("SELECT published_at FROM forecast_registry_documents") == timestamp
+            migrate(ASSIGNMENTS)
+            assert sql("SELECT relrowsecurity FROM pg_class WHERE relname='area_moderator_assignments'") == "t"
             with app(DLL, working, "revision3", "https://flood-api.open-meteo.com/") as base:
                 details = call(base, "/api/v1/forecast-locations/nong_son")
                 assert details["capabilities"] == ["GLOFAS_DIRECT", "XGBOOST_RESEARCH"]
                 operation_count = exercise_http(base, sql, output)
+                exercise_assignments(base, sql)
+            migrate(CURRENT)
+            assert sql("SELECT to_regclass('area_moderator_assignments') IS NULL") == "t"
             migrate(PRIOR)
             assert sql("SELECT to_regclass('forecast_registry_documents') IS NULL") == "t"
             assert sql("SELECT to_regclass('user_forecast_follows') IS NULL") == "t"
@@ -214,8 +274,10 @@ def main(ef, output):
             assert sql("SELECT count(*) FROM post_comments WHERE moderation_status='APPROVED'") == "1"
             migrate(CURRENT)
             assert sql("SELECT jsonb_array_length(document->'locations') FROM forecast_registry_documents") == "7"
-            print(f"Revision 3 passed: PostgreSQL upgrade/rollback/reapply, DB publication, OpenAPI "
-                  f"compatibility ({operation_count} operations), HTTP authorization, follows and moderation.")
+            migrate(ASSIGNMENTS)
+            assert sql("SELECT count(*) FROM area_moderator_assignments") == "0"
+            print(f"Passed: PostgreSQL upgrade/rollback/reapply, DB publication, OpenAPI compatibility "
+                  f"({operation_count} operations), HTTP authorization, follows, moderation and area assignments.")
         finally:
             run("pg_ctl", "stop", "-D", str(db), "-m", "fast", "-w")
 

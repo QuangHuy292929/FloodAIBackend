@@ -7,6 +7,7 @@ public sealed class FloodAiDbContext(DbContextOptions<FloodAiDbContext> options)
     : DbContext(options)
 {
     public DbSet<Area> Areas => Set<Area>();
+    public DbSet<AreaModeratorAssignment> AreaModeratorAssignments => Set<AreaModeratorAssignment>();
     public DbSet<CatalogAction> CatalogActions => Set<CatalogAction>();
     public DbSet<Basin> Basins => Set<Basin>();
     public DbSet<RiverBranch> RiverBranches => Set<RiverBranch>();

@@ -52,6 +52,7 @@ builder.Services.AddScoped<CommunityPostService>();
 builder.Services.AddScoped<CommunityCommentsService>();
 builder.Services.AddScoped<CommunityMediaService>();
 builder.Services.AddScoped<CommunityModerationService>();
+builder.Services.AddScoped<AreaModeratorAssignmentService>();
 builder.Services.AddScoped<FollowService>();
 builder.Services.AddScoped<ForecastFollowService>();
 builder.Services.AddSingleton<ICommunityMediaStore, LocalCommunityMediaStore>();

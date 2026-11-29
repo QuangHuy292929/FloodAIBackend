@@ -19,34 +19,6 @@ Accept: application/json
 
 ###
 
-# Replace 1 with the ID of a registered station.
-GET {{host}}/api/v1/stations/1/metrics
-Accept: application/json
-
-###
-
-GET {{host}}/api/v1/stations/1/observations?metric=water_level&from=2021-01-01&to=2021-01-02&pageSize=12
-Accept: application/json
-
-###
-
-GET {{host}}/api/v1/stations/1/models
-Accept: application/json
-
-###
-
-# Replace stationId with the registered Trung Trang station ID.
-POST {{host}}/api/v1/forecasts/historical
-Content-Type: application/json
-
-{
-  "stationId": 1,
-  "issueTimeLocal": "2022-10-15T12:00:00"
-}
-
-
-###
-
 POST https://localhost:7202/api/v1/auth/register
 Content-Type: application/json
 

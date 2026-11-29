@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.Globalization;
 using FloodAI.Api.Authentication;
 using FloodAI.Business.Accounts;
 using FloodAI.Business.Catalog;
@@ -113,28 +112,6 @@ public sealed class AdminCatalogController(AdminHydrologyCatalogService hydrolog
     public Task<CatalogMetric> UpdateMetric(long id, MetricInput input, CancellationToken cancellationToken) =>
         data.SaveMetricAsync(AdminId, id, input, cancellationToken);
 
-    [HttpGet("observations")]
-    public Task<CatalogPage<CatalogObservation>> GetObservations(
-        [FromQuery] CatalogPageQuery query, long? stationId, string? qualityStatus, CancellationToken cancellationToken) =>
-        data.GetObservationsAsync(stationId, qualityStatus, query.Page, query.PageSize, cancellationToken);
-
-    [HttpPut("observations/{id:long}/metadata")]
-    public async Task<ActionResult<CatalogObservation>> UpdateObservationMetadata(
-        long id, ObservationMetadataInput input, CancellationToken cancellationToken)
-    {
-        DateTimeOffset? availableAt = null;
-        if (input.AvailableAt is { } timestamp)
-        {
-            if (!DateTimeOffset.TryParse(timestamp, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
-            {
-                ModelState.AddModelError(nameof(input.AvailableAt), "Use a valid ISO timestamp with an offset.");
-                return ValidationProblem(ModelState);
-            }
-            availableAt = parsed;
-        }
-        return await data.SetObservationMetadataAsync(AdminId, id, input.QualityStatus, availableAt, cancellationToken);
-    }
-
     [HttpGet("actions")]
     public Task<CatalogPage<CatalogActionView>> GetActions(
         [FromQuery] CatalogPageQuery query, string? resourceType, CancellationToken cancellationToken) =>
@@ -167,8 +144,3 @@ public sealed class CatalogPageQuery
     [Range(1, 100)]
     public int PageSize { get; init; } = 20;
 }
-
-public sealed record ObservationMetadataInput(
-    [Required, StringLength(32)] string QualityStatus,
-    [RegularExpression(@"\A[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,7})?(?:Z|[+-][0-9]{2}:[0-9]{2})\z",
-        ErrorMessage = "Use an ISO timestamp with an offset.")] string? AvailableAt = null);

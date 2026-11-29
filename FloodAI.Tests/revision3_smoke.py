@@ -11,6 +11,7 @@ import socket
 import subprocess
 import tempfile
 from urllib.error import HTTPError
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from multi_basin_smoke import app
@@ -18,6 +19,17 @@ from multi_basin_smoke import app
 PRIOR = "20261126170531_AddHydrologyMetadata"
 CURRENT = "20261129041017_AddMultiBasinForecastRegistry"
 ASSIGNMENTS = "20261129050415_AddAreaModeratorAssignments"
+REMOVAL = "20261129061210_RemoveLegacyHydrology"
+LEGACY_TABLES = ("observations", "forecast_models", "forecast_runs", "forecast_values",
+                 "station_thresholds", "warning_evaluations")
+LEGACY_ROUTES = {
+    "/api/v1/stations/{id}/metrics", "/api/v1/stations/{id}/observations", "/api/v1/stations/{id}/models",
+    "/api/v1/forecasts/historical", "/api/v1/admin/catalog/observations",
+    "/api/v1/admin/catalog/observations/{id}/metadata", "/api/v1/admin/stations/{stationId}/models",
+    "/api/v1/admin/stations/{stationId}/models/{version}/status",
+    "/api/v1/admin/stations/{stationId}/models/register-van-uc", "/api/v1/admin/stations/{stationId}/thresholds",
+    "/api/v1/admin/stations/{stationId}/thresholds/{thresholdId}/status",
+}
 FLAGS = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 ROOT = Path(__file__).resolve().parents[1]
 DLL = ROOT / "FloodAI.Api/bin/Debug/net10.0/FloodAI.Api.dll"
@@ -151,9 +163,19 @@ def exercise_http(base, sql, output):
     openapi = call(base, "/openapi/v1.json")
     previous = json.loads((ROOT / "docs/openapi.v1.json").read_text(encoding="utf-8-sig"))
     for path, operations in previous["paths"].items():
-        assert set(operations) <= set(openapi["paths"][path]), path
+        if path not in LEGACY_ROUTES:
+            assert set(operations) <= set(openapi["paths"][path]), path
+    assert LEGACY_ROUTES.isdisjoint(openapi["paths"])
+    for route, method in (
+        ("/stations/1/observations", "GET"), ("/stations/1/metrics", "GET"),
+        ("/stations/1/models", "GET"), ("/forecasts/historical", "POST"),
+        ("/admin/catalog/observations", "GET"), ("/admin/stations/1/models", "GET"),
+    ):
+        api(route, 404, method, token=admin)
     for path in ("/api/v1/moderation/queue", "/api/v1/moderation/reports"):
         assert {"200", "400", "401", "403"} <= openapi["paths"][path]["get"]["responses"].keys()
+    assert {"200", "400", "401", "403"} <= openapi["paths"]["/api/v1/admin/users"]["get"]["responses"].keys()
+    assert {"200", "401", "403", "404"} <= openapi["paths"]["/api/v1/admin/users/{id}"]["get"]["responses"].keys()
     openapi.pop("servers", None)
     output.write_text(json.dumps(openapi, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     assert sql("SELECT count(*) FROM user_forecast_follows") == "1"
@@ -318,6 +340,64 @@ def exercise_scoped_moderation(base, sql):
     api(f"/moderation/comments/{local_comment_id}/hide", 403, "POST", {"reason": "Revoked"}, second)
 
 
+def exercise_admin_users(base):
+    def api(path, *args, **kwargs):
+        return call(base, "/api/v1" + path, *args, **kwargs)
+
+    def login(name, expected=200):
+        return api("/auth/login", expected, "POST",
+                   {"email": f"{name}@example.test", "password": "local revision3 smoke test password"})
+
+    admin = login("admin")
+    moderator = login("author")
+    resident = login("resident")
+    admin_token = admin["accessToken"]
+    user_id = resident["user"]["id"]
+    target = f"/admin/users/{user_id}"
+    api("/admin/users", 401)
+    api("/admin/users", 403, token=resident["accessToken"])
+    api("/admin/users", 403, token=moderator["accessToken"])
+    api(target, 403, token=moderator["accessToken"])
+    api("/admin/users/999999", 404, token=admin_token)
+
+    api("/auth/register", 201, "POST", {"email": "literal@example.test",
+        "password": "local revision3 smoke test password", "displayName": "Literal 100%_\\"})
+    def users(**query):
+        path = "/admin/users" + ("?" + urlencode(query) if query else "")
+        return api(path, token=admin_token)
+
+    first, second = users(pageSize=2), users(page=2, pageSize=2)
+    assert first["page"] == 1 and first["pageSize"] == 2 and first["hasNextPage"]
+    assert second["page"] == 2 and len(second["items"]) == 2
+    combined = first["items"] + second["items"]
+    assert len({item["id"] for item in combined}) == 4
+    assert [item["id"] for item in combined] == sorted((item["id"] for item in combined), reverse=True)
+    assert users(page=99, pageSize=2)["items"] == []
+    assert users(role="admin", status="active")["items"] == [admin["user"]]
+    assert users(search="RESID", role="USER")["items"] == [resident["user"]]
+    assert users(search="rEsIdEnT@")["items"] == [resident["user"]]
+    for term in ("%", "_", "\\"):
+        assert [item["email"] for item in users(search=term)["items"]] == ["literal@example.test"]
+    for query in ("role=moderator", "status=disabled", "page=0", "pageSize=51"):
+        api("/admin/users?" + query, 400, token=admin_token)
+
+    fields = {"id", "email", "displayName", "role", "status", "createdAt"}
+    assert set(api(target, token=admin_token)) == fields
+    assert all(set(item) == fields for item in combined)
+    api(target + "/status", 403, "PATCH", {"locked": True}, moderator["accessToken"])
+    api(f"/admin/users/{admin['user']['id']}/status", 404, "PATCH", {"locked": True}, admin_token)
+    locked = api(target + "/status", 200, "PATCH", {"locked": True}, admin_token)
+    assert locked["status"] == "LOCKED"
+    assert users(role="USER", status="LOCKED")["items"] == [locked]
+    assert api(target, token=admin_token) == locked
+    api("/me", 401, token=resident["accessToken"])
+    login("resident", 401)
+    unlocked = api(target + "/status", 200, "PATCH", {"locked": False}, admin_token)
+    assert unlocked["status"] == "ACTIVE" and users(status="LOCKED")["items"] == []
+    api("/me", 401, token=resident["accessToken"])
+    assert login("resident")["user"] == unlocked
+
+
 def main(ef, output):
     with tempfile.TemporaryDirectory(prefix="floodai-revision3-") as folder:
         working = Path(folder)
@@ -370,6 +450,12 @@ def main(ef, output):
             assert sql("SELECT published_at FROM forecast_registry_documents") == timestamp
             migrate(ASSIGNMENTS)
             assert sql("SELECT relrowsecurity FROM pg_class WHERE relname='area_moderator_assignments'") == "t"
+            registry_before = sql("SELECT document::text FROM forecast_registry_documents WHERE registry_key='public'")
+            migrate(REMOVAL)
+            assert sql("SELECT count(*) FROM \"__EFMigrationsHistory\"") == "9"
+            assert sql("SELECT document::text FROM forecast_registry_documents WHERE registry_key='public'") == registry_before
+            for table in LEGACY_TABLES:
+                assert sql(f"SELECT to_regclass('public.{table}') IS NULL") == "t"
             with app(DLL, working, "revision3", "https://flood-api.open-meteo.com/") as base:
                 details = call(base, "/api/v1/forecast-locations/nong_son")
                 assert details["capabilities"] == ["GLOFAS_DIRECT", "XGBOOST_RESEARCH"]
@@ -377,10 +463,14 @@ def main(ef, output):
                 exercise_assignments(base, sql)
                 try:
                     exercise_scoped_moderation(base, sql)
+                    exercise_admin_users(base)
                 except AssertionError:
                     log = (working / "revision3.log").read_text(encoding="utf-8", errors="replace")
                     print("\n".join(log.splitlines()[-65:]))
                     raise
+            migrate(ASSIGNMENTS)
+            for table in LEGACY_TABLES:
+                assert sql(f"SELECT count(*) FROM public.{table}") == "0"
             migrate(CURRENT)
             assert sql("SELECT to_regclass('area_moderator_assignments') IS NULL") == "t"
             migrate(PRIOR)
@@ -392,8 +482,10 @@ def main(ef, output):
             assert sql("SELECT jsonb_array_length(document->'locations') FROM forecast_registry_documents") == "7"
             migrate(ASSIGNMENTS)
             assert sql("SELECT count(*) FROM area_moderator_assignments") == "0"
+            migrate(REMOVAL)
+            assert sql("SELECT to_regclass('public.observations') IS NULL") == "t"
             print(f"Passed: PostgreSQL upgrade/rollback/reapply, DB publication, OpenAPI compatibility "
-                  f"({operation_count} operations), HTTP authorization, follows, area assignments and scoped moderation.")
+                  f"({operation_count} operations), HTTP authorization, follows, scoped moderation and admin users.")
         finally:
             run("pg_ctl", "stop", "-D", str(db), "-m", "fast", "-w")
 

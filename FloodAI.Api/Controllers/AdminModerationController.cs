@@ -40,7 +40,7 @@ public sealed class AdminModerationController(CommunityModerationService moderat
 
     [HttpGet("moderation/queue")]
     public async Task<ActionResult<CommunityPage<ModerationQueueItem>>> GetQueue(
-        [FromQuery] CommunityPageQuery query, CancellationToken cancellationToken, [FromQuery] string? kind = null)
+        [FromQuery] CommunityPageQuery query, CancellationToken cancellationToken, [FromQuery] string? kind = null, [FromQuery] bool unassigned = false)
     {
         var normalized = (kind ?? "post").Trim().ToLowerInvariant();
         if (normalized is not ("post" or "comment"))
@@ -48,7 +48,8 @@ public sealed class AdminModerationController(CommunityModerationService moderat
             ModelState.AddModelError("kind", "Use post or comment.");
             return ValidationProblem(ModelState);
         }
-        return await moderation.GetQueueAsync(normalized == "comment", query.Page, query.PageSize, cancellationToken);
+        return await moderation.GetQueueAsync(normalized == "comment", query.Page, query.PageSize,
+            cancellationToken, unassigned: unassigned);
     }
 
     [HttpGet("moderation/history")]
@@ -93,7 +94,7 @@ public sealed class AdminModerationController(CommunityModerationService moderat
     public async Task<ActionResult<CommunityPage<ModerationReportHistoryItem>>> GetReportHistory(
         [FromQuery] ReportHistoryQuery query, CancellationToken cancellationToken)
     {
-        var resolution = query.Resolution is null ? null : ParseResolution(query.Resolution);
+        var resolution = query.Resolution is null ? null : ModerationRequests.ParseResolution(query.Resolution, ModelState);
         if (!TargetIsValid(query) || !ModelState.IsValid)
         {
             return ValidationProblem(ModelState);
@@ -110,7 +111,7 @@ public sealed class AdminModerationController(CommunityModerationService moderat
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> ResolveReport(long id, ResolveRequest request, CancellationToken cancellationToken)
     {
-        var resolution = ParseResolution(request.Resolution);
+        var resolution = ModerationRequests.ParseResolution(request.Resolution, ModelState);
         if (resolution is null)
         {
             return ValidationProblem(ModelState);
@@ -120,40 +121,13 @@ public sealed class AdminModerationController(CommunityModerationService moderat
             resolution, request.Reason.Trim(), cancellationToken));
     }
 
-    private string? ParseResolution(string value)
-    {
-        var resolution = value.Trim().ToUpperInvariant();
-        if (resolution is CommunityRules.ReportResolved or CommunityRules.ReportDismissed)
-        {
-            return resolution;
-        }
-
-        ModelState.AddModelError("resolution", "Use RESOLVED or DISMISSED.");
-        return null;
-    }
-
     private async Task<IActionResult> DecideAsync(
         long id, string decision, DecisionRequest? request, bool comments, CancellationToken cancellationToken)
     {
-        var parsed = decision.ToLowerInvariant() switch
-        {
-            "approve" => ModerationDecision.Approve,
-            "reject" => ModerationDecision.Reject,
-            "hide" => ModerationDecision.Hide,
-            _ => (ModerationDecision?)null
-        };
-        if (parsed is null)
-        {
-            ModelState.AddModelError("decision", "Use approve, reject or hide.");
-            return ValidationProblem(ModelState);
-        }
-
         var reason = request?.Reason?.Trim();
-        if (parsed != ModerationDecision.Approve && string.IsNullOrWhiteSpace(reason))
-        {
-            ModelState.AddModelError("reason", "Provide a reason to reject or hide content.");
+        var parsed = ModerationRequests.ParseDecision(decision, reason, ModelState);
+        if (parsed is null)
             return ValidationProblem(ModelState);
-        }
 
         var adminId = AccountBearerHandler.GetUserId(User);
         var result = comments

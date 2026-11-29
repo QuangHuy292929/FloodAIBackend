@@ -205,7 +205,7 @@ Mỗi mục trong danh sách theo dõi có `followedAt`. Gửi lại PUT giữ t
 
 ## Kiểm duyệt
 
-Tất cả endpoint cần ADMIN.
+Các API dưới `/admin` yêu cầu `ADMIN`.
 
 | Endpoint | Body và kết quả |
 | --- | --- |
@@ -230,9 +230,27 @@ Khi xử lý báo cáo, `reason` là lý do của Admin, bắt buộc và tối 
 
 Lịch sử gồm `id, reporterId, postId, commentId, parentPostId, reportReason, resolution, resolutionReason, resolvedById, resolvedAt`. `reportReason` là lý do của người báo cáo. `resolutionReason` và `resolvedAt` có thể là `null` với báo cáo đã xử lý từ trước khi có migration. Dùng `resolvedAt` để hiển thị thời điểm xử lý. Các bản ghi chưa biết thời điểm được xếp sau các bản ghi có thời điểm.
 
+### Phân công và kiểm duyệt theo khu vực
+
+| Endpoint | Quyền và kết quả |
+| --- | --- |
+| `GET /admin/areas/{areaId}/moderators` | Admin xem phân công đang hiệu lực, gồm `userId, displayName, areaId, assignedById, assignedAt`. |
+| `PUT /admin/areas/{areaId}/moderators/{userId}` | Admin phân công tài khoản `USER` đang hoạt động cho địa phương đang hoạt động. Trả `204`, gửi lại giữ lần phân công hiện tại. |
+| `DELETE /admin/areas/{areaId}/moderators/{userId}` | Admin thu hồi phân công. Trả `204` kể cả khi đã thu hồi. |
+| `GET /moderation/queue` | Hàng chờ có phân trang. Dùng `kind=post` hoặc `kind=comment` cho bản sửa bình luận chờ duyệt lại. |
+| `POST /moderation/posts/{id}/{decision}` | Duyệt, từ chối hoặc ẩn bài trong vùng phụ trách. |
+| `POST /moderation/comments/{id}/{decision}` | Ẩn bình luận hoặc duyệt, từ chối bản sửa đang chờ. |
+| `GET /moderation/reports` | Danh sách báo cáo chờ của các địa phương được giao, phân trang và ưu tiên theo số người báo cáo khác nhau. |
+| `POST /moderation/reports/{id}/resolve` | Gửi `{ resolution, reason }` như API Admin. Ẩn nội dung là thao tác riêng. |
+| `GET /moderation/posts/{postId}/media/{mediaId}` | Tải ảnh kiểm duyệt bằng Bearer token, kể cả ảnh thuộc bài chưa xuất bản. |
+
+Các API dùng prefix `/api/v1`. Kiểm duyệt viên dùng chính tài khoản `USER` đã được phân công. Phạm vi bao gồm địa phương được giao và các địa phương con đang hoạt động. Bài đổi địa phương chuyển sang phạm vi mới. Bình luận, ảnh và báo cáo kế thừa địa phương của bài gốc. Admin dùng `GET /admin/moderation/queue?unassigned=true` để tìm hàng chờ ở các địa phương chưa có người phụ trách còn hiệu lực.
+
+Các API `/moderation` trả `401` khi thiếu phiên hợp lệ và `403` khi tài khoản chưa được phân công, đã bị thu hồi toàn bộ phân công hoặc thực hiện quyết định trên nội dung hay báo cáo của mình. Đối tượng ngoài phạm vi trả `404`. Gửi quyết định khi người khác đã xử lý trả `409`. Nhật ký Admin dùng trường `adminId` hiện có để ghi ID người xử lý, bao gồm kiểm duyệt viên khu vực.
+
 ## Quản trị danh mục
 
-Tất cả endpoint cần ADMIN. Với mỗi nhóm dưới đây, dùng `GET /admin/catalog/{collection}` để liệt kê (`200`), `POST /admin/catalog/{collection}` để tạo (`201`) và `PUT /admin/catalog/{collection}/{id}` để cập nhật đầy đủ (`200`). Gửi các trường trạng thái tường minh khi sửa.
+Các API dưới `/admin` yêu cầu `ADMIN`. Với mỗi nhóm dưới đây, dùng `GET /admin/catalog/{collection}` để liệt kê (`200`), `POST /admin/catalog/{collection}` để tạo (`201`) và `PUT /admin/catalog/{collection}/{id}` để cập nhật đầy đủ (`200`). Gửi các trường trạng thái tường minh khi sửa.
 
 | Collection | JSON cho POST và PUT |
 | --- | --- |

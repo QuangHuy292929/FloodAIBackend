@@ -10,6 +10,8 @@ namespace FloodAI.Api.Controllers;
 [Authorize(Roles = AccountRoles.Admin)]
 [Route("api/v1/admin/areas/{areaId:long:min(1)}/moderators")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
 public sealed class AdminAreaModeratorsController(AreaModeratorAssignmentService assignments) : ControllerBase
 {
     [HttpGet]

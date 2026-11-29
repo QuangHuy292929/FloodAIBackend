@@ -4,11 +4,6 @@
     "title": "FloodAI.Api | v1",
     "version": "1.0.0"
   },
-  "servers": [
-    {
-      "url": "http://127.0.0.1:12871/"
-    }
-  ],
   "paths": {
     "/api/v1/me": {
       "get": {
@@ -82,6 +77,287 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/areas/{areaId}/moderators": {
+      "get": {
+        "tags": [
+          "AdminAreaModerators"
+        ],
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AreaModeratorAssignmentView"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AreaModeratorAssignmentView"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AreaModeratorAssignmentView"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/areas/{areaId}/moderators/{userId}": {
+      "put": {
+        "tags": [
+          "AdminAreaModerators"
+        ],
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AdminAreaModerators"
+        ],
+        "parameters": [
+          {
+            "name": "areaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1559,6 +1835,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "unassigned",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -2238,6 +2522,838 @@
         }
       }
     },
+    "/api/v1/moderation/queue": {
+      "get": {
+        "tags": [
+          "AreaModeration"
+        ],
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "maximum": 100000,
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityPageOfModerationQueueItem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityPageOfModerationQueueItem"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityPageOfModerationQueueItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/posts/{id}/{decision}": {
+      "post": {
+        "tags": [
+          "AreaModeration"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "decision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ModerationDecisionRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ModerationDecisionRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ModerationDecisionRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/comments/{id}/{decision}": {
+      "post": {
+        "tags": [
+          "AreaModeration"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "decision",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ModerationDecisionRequest"
+                  }
+                ]
+              }
+            },
+            "text/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ModerationDecisionRequest"
+                  }
+                ]
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ModerationDecisionRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/reports": {
+      "get": {
+        "tags": [
+          "AreaModeration"
+        ],
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "maximum": 100000,
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityPageOfModerationReportItem"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityPageOfModerationReportItem"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunityPageOfModerationReportItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/reports/{id}/resolve": {
+      "post": {
+        "tags": [
+          "AreaModeration"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationResolveRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationResolveRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/posts/{postId}/media/{mediaId}": {
+      "get": {
+        "tags": [
+          "AreaModeration"
+        ],
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "mediaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/jpeg": {},
+              "image/png": {},
+              "image/webp": {}
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/register": {
       "post": {
         "tags": [
@@ -2729,6 +3845,24 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "parentCode",
+            "in": "query",
+            "schema": {
+              "maxLength": 64,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "schema": {
+              "maxLength": 32,
+              "minLength": 0,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3114,6 +4248,95 @@
         }
       }
     },
+    "/api/v1/flow-forecasts/{stationCode}": {
+      "get": {
+        "tags": [
+          "DirectFlowForecasts"
+        ],
+        "parameters": [
+          {
+            "name": "stationCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectFlowForecast"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/followed-areas": {
       "get": {
         "tags": [
@@ -3377,6 +4600,536 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/me/follows": {
+      "get": {
+        "tags": [
+          "ForecastFollows"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserFollows"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserFollows"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserFollows"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/follows/{targetType}/{targetCode}": {
+      "put": {
+        "tags": [
+          "ForecastFollows"
+        ],
+        "parameters": [
+          {
+            "name": "targetType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ForecastFollows"
+        ],
+        "parameters": [
+          {
+            "name": "targetType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "targetCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/river-basins": {
+      "get": {
+        "tags": [
+          "ForecastGeography"
+        ],
+        "parameters": [
+          {
+            "name": "countryCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "areaCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ForecastBasin"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/river-basins/{basinCode}": {
+      "get": {
+        "tags": [
+          "ForecastGeography"
+        ],
+        "parameters": [
+          {
+            "name": "basinCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastBasinDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecast-locations": {
+      "get": {
+        "tags": [
+          "ForecastGeography"
+        ],
+        "parameters": [
+          {
+            "name": "basinCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "areaCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "capability",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ForecastLocation"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/forecast-locations/{locationCode}": {
+      "get": {
+        "tags": [
+          "ForecastGeography"
+        ],
+        "parameters": [
+          {
+            "name": "locationCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastLocation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/river-basins/{basinCode}/flow-summary": {
+      "get": {
+        "tags": [
+          "ForecastGeography"
+        ],
+        "parameters": [
+          {
+            "name": "basinCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastBasinSummary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/areas/{areaCode}/hydrology": {
+      "get": {
+        "tags": [
+          "ForecastGeography"
+        ],
+        "parameters": [
+          {
+            "name": "areaCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AreaHydrology"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -3955,9 +5708,9 @@
           "200": {
             "description": "OK",
             "content": {
-              "image/jpeg": { },
-              "image/png": { },
-              "image/webp": { }
+              "image/jpeg": {},
+              "image/png": {},
+              "image/webp": {}
             }
           },
           "404": {
@@ -4638,336 +6391,6 @@
           }
         }
       }
-    },
-    "/api/v1/flow-forecasts/{stationCode}": {
-      "get": {
-        "tags": [
-          "DirectFlowForecasts"
-        ],
-        "parameters": [
-          {
-            "name": "stationCode",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DirectFlowForecast"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/river-basins": {
-      "get": {
-        "tags": [
-          "ForecastGeography"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ForecastBasin"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/river-basins/{basinCode}": {
-      "get": {
-        "tags": [
-          "ForecastGeography"
-        ],
-        "parameters": [
-          {
-            "name": "basinCode",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ForecastBasinDetail"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/river-basins/{basinCode}/flow-summary": {
-      "get": {
-        "tags": [
-          "ForecastGeography"
-        ],
-        "parameters": [
-          {
-            "name": "basinCode",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ForecastBasinSummary"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/forecast-locations": {
-      "get": {
-        "tags": [
-          "ForecastGeography"
-        ],
-        "parameters": [
-          {
-            "name": "basinCode",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "areaCode",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "provider",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ForecastLocation"
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/areas/{areaCode}/hydrology": {
-      "get": {
-        "tags": [
-          "ForecastGeography"
-        ],
-        "parameters": [
-          {
-            "name": "areaCode",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AreaHydrology"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -5009,6 +6432,73 @@
           }
         }
       },
+      "AreaBasinLink": {
+        "required": [
+          "areaCode",
+          "basinCode",
+          "associationType",
+          "mappingSource",
+          "verificationStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "areaCode": {
+            "type": "string"
+          },
+          "basinCode": {
+            "type": "string"
+          },
+          "associationType": {
+            "type": "string"
+          },
+          "mappingSource": {
+            "type": "string"
+          },
+          "verificationStatus": {
+            "type": "string"
+          }
+        }
+      },
+      "AreaHydrology": {
+        "required": [
+          "areaCode",
+          "mappingStatus",
+          "impactStatus",
+          "associations",
+          "basins",
+          "limitations"
+        ],
+        "type": "object",
+        "properties": {
+          "areaCode": {
+            "type": "string"
+          },
+          "mappingStatus": {
+            "type": "string"
+          },
+          "impactStatus": {
+            "type": "string"
+          },
+          "associations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AreaBasinLink"
+            }
+          },
+          "basins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastBasinDetail"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "AreaInput": {
         "required": [
           "code",
@@ -5038,6 +6528,49 @@
           "isActive": {
             "type": "boolean",
             "default": true
+          }
+        }
+      },
+      "AreaModeratorAssignmentView": {
+        "required": [
+          "userId",
+          "displayName",
+          "areaId",
+          "assignedById",
+          "assignedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "areaId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "assignedById": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "assignedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -6574,6 +8107,836 @@
           }
         }
       },
+      "DirectFlowForecast": {
+        "required": [
+          "stationCode",
+          "stationName",
+          "basinCode",
+          "riverBranchCode",
+          "source",
+          "sourceProduct",
+          "sourceUrl",
+          "modelVersion",
+          "dischargeUnit",
+          "dayBasis",
+          "grid",
+          "flowRiskReference",
+          "fetchedAt",
+          "providerUpdate",
+          "snapshotId",
+          "predictions",
+          "limitations"
+        ],
+        "type": "object",
+        "properties": {
+          "stationCode": {
+            "type": "string"
+          },
+          "stationName": {
+            "type": "string"
+          },
+          "basinCode": {
+            "type": "string"
+          },
+          "riverBranchCode": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "sourceProduct": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "modelVersion": {
+            "type": "string"
+          },
+          "dischargeUnit": {
+            "type": "string"
+          },
+          "dayBasis": {
+            "type": "string"
+          },
+          "grid": {
+            "$ref": "#/components/schemas/FlowGrid"
+          },
+          "flowRiskReference": {
+            "$ref": "#/components/schemas/FlowRiskReference"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "providerUpdate": {
+            "$ref": "#/components/schemas/FlowProviderUpdate"
+          },
+          "snapshotId": {
+            "type": "string"
+          },
+          "predictions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlowForecastDay"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceDetails": {
+            "$ref": "#/components/schemas/FlowSourceDetails"
+          },
+          "summary": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowForecastSummary"
+              }
+            ]
+          },
+          "dailyForecasts": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FlowDailyForecast"
+            }
+          },
+          "dataQuality": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowForecastQuality"
+              }
+            ]
+          },
+          "isOfficialFloodWarning": {
+            "type": "boolean"
+          },
+          "forecastMode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataOrigin": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "issuedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "waterLevelM": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "officialAlertLevel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FlowDailyForecast": {
+        "required": [
+          "targetDateUtc",
+          "daysFromRetrievalDateUtc",
+          "dischargeM3s",
+          "ensemble",
+          "flowSignal",
+          "flowSignalLabel",
+          "historicalPercentileThresholds",
+          "exceededThreshold",
+          "dischargeToP95Ratio",
+          "signalMethod",
+          "isOfficialWarning",
+          "changeFromPreviousDay",
+          "changeToNextDay",
+          "revision"
+        ],
+        "type": "object",
+        "properties": {
+          "targetDateUtc": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysFromRetrievalDateUtc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dischargeM3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "ensemble": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowEnsemble"
+              }
+            ]
+          },
+          "flowSignal": {
+            "type": "string"
+          },
+          "flowSignalLabel": {
+            "type": "string"
+          },
+          "historicalPercentileThresholds": {
+            "$ref": "#/components/schemas/HistoricalFlowThresholds"
+          },
+          "exceededThreshold": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dischargeToP95Ratio": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "signalMethod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isOfficialWarning": {
+            "type": "boolean"
+          },
+          "changeFromPreviousDay": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowDayChange"
+              }
+            ]
+          },
+          "changeToNextDay": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowDayChange"
+              }
+            ]
+          },
+          "revision": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowForecastRevision"
+              }
+            ]
+          }
+        }
+      },
+      "FlowDayChange": {
+        "required": [
+          "adjacentDischargeM3s",
+          "changeM3s",
+          "changePercent"
+        ],
+        "type": "object",
+        "properties": {
+          "adjacentDischargeM3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "changeM3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "changePercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "FlowEnsemble": {
+        "required": [
+          "meanM3s",
+          "medianM3s",
+          "p25M3s",
+          "p75M3s"
+        ],
+        "type": "object",
+        "properties": {
+          "meanM3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "medianM3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "p25M3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "p75M3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "interquartileWidthM3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "FlowForecastDay": {
+        "required": [
+          "targetDateUtc",
+          "daysFromRetrievalDateUtc",
+          "dischargeM3s",
+          "flowSignal",
+          "ensemble"
+        ],
+        "type": "object",
+        "properties": {
+          "targetDateUtc": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysFromRetrievalDateUtc": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dischargeM3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "flowSignal": {
+            "type": "string"
+          },
+          "ensemble": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowEnsemble"
+              }
+            ]
+          }
+        }
+      },
+      "FlowForecastQuality": {
+        "required": [
+          "status",
+          "freshnessStatus",
+          "gridVerificationStatus",
+          "isStale",
+          "fallbackSnapshotFetchedAt",
+          "fallbackSource",
+          "providerRunRelation",
+          "limitations"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "freshnessStatus": {
+            "type": "string"
+          },
+          "gridVerificationStatus": {
+            "type": "string"
+          },
+          "isStale": {
+            "type": "boolean"
+          },
+          "fallbackSnapshotFetchedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "fallbackSource": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "providerRunRelation": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FlowForecastRevision": {
+        "required": [
+          "previousForecastFetchedAt",
+          "previousForecastDischargeM3s",
+          "currentForecastDischargeM3s",
+          "revisionM3s",
+          "revisionPercent",
+          "revisionDirection",
+          "providerRunRelation"
+        ],
+        "type": "object",
+        "properties": {
+          "previousForecastFetchedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "previousForecastDischargeM3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "currentForecastDischargeM3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "revisionM3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "revisionPercent": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "revisionDirection": {
+            "type": "string"
+          },
+          "providerRunRelation": {
+            "type": "string"
+          }
+        }
+      },
+      "FlowForecastSummary": {
+        "required": [
+          "forecastPeriodStartUtc",
+          "forecastPeriodEndUtc",
+          "peakDateUtc",
+          "peakDischargeM3s",
+          "overallFlowSignal",
+          "trend",
+          "firstHighFlowDateUtc",
+          "highFlowDayCount",
+          "extremeFlowDayCount",
+          "consecutiveHighFlowDays",
+          "thresholdExceedances",
+          "summaryMessage",
+          "dataQualityStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "forecastPeriodStartUtc": {
+            "type": "string",
+            "format": "date"
+          },
+          "forecastPeriodEndUtc": {
+            "type": "string",
+            "format": "date"
+          },
+          "peakDateUtc": {
+            "type": "string",
+            "format": "date"
+          },
+          "peakDischargeM3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "overallFlowSignal": {
+            "type": "string"
+          },
+          "trend": {
+            "type": "string"
+          },
+          "firstHighFlowDateUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "highFlowDayCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "extremeFlowDayCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "consecutiveHighFlowDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "thresholdExceedances": {
+            "$ref": "#/components/schemas/FlowThresholdSummary"
+          },
+          "summaryMessage": {
+            "type": "string"
+          },
+          "dataQualityStatus": {
+            "type": "string"
+          }
+        }
+      },
+      "FlowGrid": {
+        "required": [
+          "id",
+          "latitude",
+          "longitude",
+          "upstreamAreaKm2"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "latitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "longitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "upstreamAreaKm2": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FlowProviderUpdate": {
+        "required": [
+          "status",
+          "modelInitializedAt",
+          "modelUpdateAvailableAt",
+          "modelDataModifiedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "modelInitializedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "modelUpdateAvailableAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "modelDataModifiedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "FlowRiskReference": {
+        "required": [
+          "forecastModelVersion",
+          "historyProduct",
+          "gridId",
+          "startDate",
+          "endDate",
+          "method",
+          "historySha256",
+          "p90M3s",
+          "p95M3s",
+          "p99M3s"
+        ],
+        "type": "object",
+        "properties": {
+          "forecastModelVersion": {
+            "type": "string"
+          },
+          "historyProduct": {
+            "type": "string"
+          },
+          "gridId": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "method": {
+            "type": "string"
+          },
+          "historySha256": {
+            "type": "string"
+          },
+          "p90M3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "p95M3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "p99M3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "sampleCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "verifiedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "baselinePeriodScope": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "FlowSourceDetails": {
+        "required": [
+          "provider",
+          "model"
+        ],
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          }
+        }
+      },
+      "FlowThresholdRun": {
+        "required": [
+          "firstDateUtc",
+          "dayCount",
+          "longestConsecutiveDays"
+        ],
+        "type": "object",
+        "properties": {
+          "firstDateUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "dayCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "longestConsecutiveDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "FlowThresholdSummary": {
+        "required": [
+          "p90",
+          "p95",
+          "p99"
+        ],
+        "type": "object",
+        "properties": {
+          "p90": {
+            "$ref": "#/components/schemas/FlowThresholdRun"
+          },
+          "p95": {
+            "$ref": "#/components/schemas/FlowThresholdRun"
+          },
+          "p99": {
+            "$ref": "#/components/schemas/FlowThresholdRun"
+          }
+        }
+      },
       "FollowedArea": {
         "required": [
           "id",
@@ -6679,6 +9042,309 @@
           }
         }
       },
+      "ForecastBasin": {
+        "required": [
+          "code",
+          "name",
+          "description",
+          "countryCode",
+          "branches"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "branches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastBranch"
+            }
+          },
+          "status": {
+            "type": "string"
+          },
+          "supportedLocationCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "forecastAvailability": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ForecastBasinDetail": {
+        "required": [
+          "basin",
+          "locations"
+        ],
+        "type": "object",
+        "properties": {
+          "basin": {
+            "$ref": "#/components/schemas/ForecastBasin"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastLocation"
+            }
+          }
+        }
+      },
+      "ForecastBasinSummary": {
+        "required": [
+          "basinCode",
+          "locations"
+        ],
+        "type": "object",
+        "properties": {
+          "basinCode": {
+            "type": "string"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastLocationSummary"
+            }
+          }
+        }
+      },
+      "ForecastBranch": {
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ForecastFollow": {
+        "required": [
+          "targetType",
+          "targetCode",
+          "displayName",
+          "available",
+          "followedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "type": "string"
+          },
+          "targetCode": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "followedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ForecastLocation": {
+        "required": [
+          "code",
+          "name",
+          "basinCode",
+          "riverBranchCode",
+          "referenceStationName",
+          "requestedLatitude",
+          "requestedLongitude",
+          "provider",
+          "modelVersion",
+          "status",
+          "gridVerificationStatus",
+          "verificationEvidence",
+          "grid",
+          "reference"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "basinCode": {
+            "type": "string"
+          },
+          "riverBranchCode": {
+            "type": "string"
+          },
+          "referenceStationName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "requestedLatitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "requestedLongitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "modelVersion": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "gridVerificationStatus": {
+            "type": "string"
+          },
+          "verificationEvidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "grid": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowGrid"
+              }
+            ]
+          },
+          "reference": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowRiskReference"
+              }
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "supportsDirectFlow": {
+            "type": "boolean"
+          },
+          "availableCapabilities": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "thresholdStatus": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ForecastLocationSummary": {
+        "required": [
+          "locationCode",
+          "displayName",
+          "locationStatus",
+          "forecastStatus",
+          "summary",
+          "dataQuality"
+        ],
+        "type": "object",
+        "properties": {
+          "locationCode": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "locationStatus": {
+            "type": "string"
+          },
+          "forecastStatus": {
+            "type": "string"
+          },
+          "summary": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowForecastSummary"
+              }
+            ]
+          },
+          "dataQuality": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlowForecastQuality"
+              }
+            ]
+          },
+          "fetchedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "ForecastModelSummary": {
         "required": [
           "version",
@@ -6727,6 +9393,43 @@
         "properties": {
           "email": {
             "type": "string"
+          }
+        }
+      },
+      "HistoricalFlowThresholds": {
+        "required": [
+          "p90M3s",
+          "p95M3s",
+          "p99M3s"
+        ],
+        "type": "object",
+        "properties": {
+          "p90M3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "p95M3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "p99M3s": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         }
       },
@@ -6988,6 +9691,20 @@
           },
           "quantityType": {
             "type": "string"
+          }
+        }
+      },
+      "ModerationDecisionRequest": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -7276,6 +9993,21 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "ModerationResolveRequest": {
+        "required": [
+          "resolution",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "resolution": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
           }
         }
       },
@@ -7805,6 +10537,27 @@
           }
         }
       },
+      "UserFollows": {
+        "required": [
+          "areas",
+          "forecasts"
+        ],
+        "type": "object",
+        "properties": {
+          "areas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowedArea"
+            }
+          },
+          "forecasts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastFollow"
+            }
+          }
+        }
+      },
       "ValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -7928,1179 +10681,15 @@
             "default": false
           }
         }
-      },
-      "DirectFlowForecast": {
-        "required": [
-          "stationCode",
-          "stationName",
-          "basinCode",
-          "riverBranchCode",
-          "source",
-          "sourceProduct",
-          "sourceUrl",
-          "modelVersion",
-          "dischargeUnit",
-          "dayBasis",
-          "grid",
-          "flowRiskReference",
-          "fetchedAt",
-          "providerUpdate",
-          "snapshotId",
-          "predictions",
-          "limitations"
-        ],
-        "type": "object",
-        "properties": {
-          "stationCode": {
-            "type": "string"
-          },
-          "stationName": {
-            "type": "string"
-          },
-          "basinCode": {
-            "type": "string"
-          },
-          "riverBranchCode": {
-            "type": "string"
-          },
-          "source": {
-            "type": "string"
-          },
-          "sourceProduct": {
-            "type": "string"
-          },
-          "sourceUrl": {
-            "type": "string"
-          },
-          "modelVersion": {
-            "type": "string"
-          },
-          "dischargeUnit": {
-            "type": "string"
-          },
-          "dayBasis": {
-            "type": "string"
-          },
-          "grid": {
-            "$ref": "#/components/schemas/FlowGrid"
-          },
-          "flowRiskReference": {
-            "$ref": "#/components/schemas/FlowRiskReference"
-          },
-          "fetchedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "providerUpdate": {
-            "$ref": "#/components/schemas/FlowProviderUpdate"
-          },
-          "snapshotId": {
-            "type": "string"
-          },
-          "predictions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FlowForecastDay"
-            }
-          },
-          "limitations": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "sourceDetails": {
-            "$ref": "#/components/schemas/FlowSourceDetails"
-          },
-          "summary": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FlowForecastSummary"
-              }
-            ]
-          },
-          "dailyForecasts": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "$ref": "#/components/schemas/FlowDailyForecast"
-            }
-          },
-          "dataQuality": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FlowForecastQuality"
-              }
-            ]
-          },
-          "isOfficialFloodWarning": {
-            "type": "boolean"
-          },
-          "forecastMode": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "dataOrigin": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "issuedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "waterLevelM": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "officialAlertLevel": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "FlowGrid": {
-        "required": [
-          "id",
-          "latitude",
-          "longitude",
-          "upstreamAreaKm2"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "latitude": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "longitude": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "upstreamAreaKm2": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "verified": {
-            "type": "boolean"
-          }
-        }
-      },
-      "FlowRiskReference": {
-        "required": [
-          "forecastModelVersion",
-          "historyProduct",
-          "gridId",
-          "startDate",
-          "endDate",
-          "method",
-          "historySha256",
-          "p90M3s",
-          "p95M3s",
-          "p99M3s"
-        ],
-        "type": "object",
-        "properties": {
-          "forecastModelVersion": {
-            "type": "string"
-          },
-          "historyProduct": {
-            "type": "string"
-          },
-          "gridId": {
-            "type": "string"
-          },
-          "startDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "endDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "method": {
-            "type": "string"
-          },
-          "historySha256": {
-            "type": "string"
-          },
-          "p90M3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "p95M3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "p99M3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "sampleCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "verifiedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "baselinePeriodScope": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "FlowProviderUpdate": {
-        "required": [
-          "status",
-          "modelInitializedAt",
-          "modelUpdateAvailableAt",
-          "modelDataModifiedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string"
-          },
-          "modelInitializedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "modelUpdateAvailableAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "modelDataModifiedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          }
-        }
-      },
-      "FlowForecastDay": {
-        "required": [
-          "targetDateUtc",
-          "daysFromRetrievalDateUtc",
-          "dischargeM3s",
-          "flowSignal",
-          "ensemble"
-        ],
-        "type": "object",
-        "properties": {
-          "targetDateUtc": {
-            "type": "string",
-            "format": "date"
-          },
-          "daysFromRetrievalDateUtc": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "dischargeM3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "flowSignal": {
-            "type": "string"
-          },
-          "ensemble": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FlowEnsemble"
-              }
-            ]
-          }
-        }
-      },
-      "FlowEnsemble": {
-        "required": [
-          "meanM3s",
-          "medianM3s",
-          "p25M3s",
-          "p75M3s"
-        ],
-        "type": "object",
-        "properties": {
-          "meanM3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "medianM3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "p25M3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "p75M3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "interquartileWidthM3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          }
-        }
-      },
-      "FlowSourceDetails": {
-        "required": [
-          "provider",
-          "model"
-        ],
-        "type": "object",
-        "properties": {
-          "provider": {
-            "type": "string"
-          },
-          "model": {
-            "type": "string"
-          }
-        }
-      },
-      "FlowForecastSummary": {
-        "required": [
-          "forecastPeriodStartUtc",
-          "forecastPeriodEndUtc",
-          "peakDateUtc",
-          "peakDischargeM3s",
-          "overallFlowSignal",
-          "trend",
-          "firstHighFlowDateUtc",
-          "highFlowDayCount",
-          "extremeFlowDayCount",
-          "consecutiveHighFlowDays",
-          "thresholdExceedances",
-          "summaryMessage",
-          "dataQualityStatus"
-        ],
-        "type": "object",
-        "properties": {
-          "forecastPeriodStartUtc": {
-            "type": "string",
-            "format": "date"
-          },
-          "forecastPeriodEndUtc": {
-            "type": "string",
-            "format": "date"
-          },
-          "peakDateUtc": {
-            "type": "string",
-            "format": "date"
-          },
-          "peakDischargeM3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "overallFlowSignal": {
-            "type": "string"
-          },
-          "trend": {
-            "type": "string"
-          },
-          "firstHighFlowDateUtc": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "highFlowDayCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "extremeFlowDayCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "consecutiveHighFlowDays": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "thresholdExceedances": {
-            "$ref": "#/components/schemas/FlowThresholdSummary"
-          },
-          "summaryMessage": {
-            "type": "string"
-          },
-          "dataQualityStatus": {
-            "type": "string"
-          }
-        }
-      },
-      "FlowThresholdSummary": {
-        "required": [
-          "p90",
-          "p95",
-          "p99"
-        ],
-        "type": "object",
-        "properties": {
-          "p90": {
-            "$ref": "#/components/schemas/FlowThresholdRun"
-          },
-          "p95": {
-            "$ref": "#/components/schemas/FlowThresholdRun"
-          },
-          "p99": {
-            "$ref": "#/components/schemas/FlowThresholdRun"
-          }
-        }
-      },
-      "FlowThresholdRun": {
-        "required": [
-          "firstDateUtc",
-          "dayCount",
-          "longestConsecutiveDays"
-        ],
-        "type": "object",
-        "properties": {
-          "firstDateUtc": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "dayCount": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "longestConsecutiveDays": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          }
-        }
-      },
-      "FlowDailyForecast": {
-        "required": [
-          "targetDateUtc",
-          "daysFromRetrievalDateUtc",
-          "dischargeM3s",
-          "ensemble",
-          "flowSignal",
-          "flowSignalLabel",
-          "historicalPercentileThresholds",
-          "exceededThreshold",
-          "dischargeToP95Ratio",
-          "signalMethod",
-          "isOfficialWarning",
-          "changeFromPreviousDay",
-          "changeToNextDay",
-          "revision"
-        ],
-        "type": "object",
-        "properties": {
-          "targetDateUtc": {
-            "type": "string",
-            "format": "date"
-          },
-          "daysFromRetrievalDateUtc": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "dischargeM3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "ensemble": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FlowEnsemble"
-              }
-            ]
-          },
-          "flowSignal": {
-            "type": "string"
-          },
-          "flowSignalLabel": {
-            "type": "string"
-          },
-          "historicalPercentileThresholds": {
-            "$ref": "#/components/schemas/HistoricalFlowThresholds"
-          },
-          "exceededThreshold": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "dischargeToP95Ratio": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "signalMethod": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "isOfficialWarning": {
-            "type": "boolean"
-          },
-          "changeFromPreviousDay": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FlowDayChange"
-              }
-            ]
-          },
-          "changeToNextDay": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FlowDayChange"
-              }
-            ]
-          },
-          "revision": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FlowForecastRevision"
-              }
-            ]
-          }
-        }
-      },
-      "HistoricalFlowThresholds": {
-        "required": [
-          "p90M3s",
-          "p95M3s",
-          "p99M3s"
-        ],
-        "type": "object",
-        "properties": {
-          "p90M3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "p95M3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "p99M3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          }
-        }
-      },
-      "FlowDayChange": {
-        "required": [
-          "adjacentDischargeM3s",
-          "changeM3s",
-          "changePercent"
-        ],
-        "type": "object",
-        "properties": {
-          "adjacentDischargeM3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "changeM3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "changePercent": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          }
-        }
-      },
-      "FlowForecastRevision": {
-        "required": [
-          "previousForecastFetchedAt",
-          "previousForecastDischargeM3s",
-          "currentForecastDischargeM3s",
-          "revisionM3s",
-          "revisionPercent",
-          "revisionDirection",
-          "providerRunRelation"
-        ],
-        "type": "object",
-        "properties": {
-          "previousForecastFetchedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "previousForecastDischargeM3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "currentForecastDischargeM3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "revisionM3s": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "revisionPercent": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "revisionDirection": {
-            "type": "string"
-          },
-          "providerRunRelation": {
-            "type": "string"
-          }
-        }
-      },
-      "FlowForecastQuality": {
-        "required": [
-          "status",
-          "freshnessStatus",
-          "gridVerificationStatus",
-          "isStale",
-          "fallbackSnapshotFetchedAt",
-          "fallbackSource",
-          "providerRunRelation",
-          "limitations"
-        ],
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string"
-          },
-          "freshnessStatus": {
-            "type": "string"
-          },
-          "gridVerificationStatus": {
-            "type": "string"
-          },
-          "isStale": {
-            "type": "boolean"
-          },
-          "fallbackSnapshotFetchedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
-          },
-          "fallbackSource": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "providerRunRelation": {
-            "type": "string"
-          },
-          "limitations": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "ForecastBasin": {
-        "required": [
-          "code",
-          "name",
-          "description",
-          "countryCode",
-          "branches"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "countryCode": {
-            "type": "string"
-          },
-          "branches": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ForecastBranch"
-            }
-          },
-          "status": {
-            "type": "string"
-          }
-        }
-      },
-      "ForecastBranch": {
-        "required": [
-          "code",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
-      "ForecastBasinDetail": {
-        "required": [
-          "basin",
-          "locations"
-        ],
-        "type": "object",
-        "properties": {
-          "basin": {
-            "$ref": "#/components/schemas/ForecastBasin"
-          },
-          "locations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ForecastLocation"
-            }
-          }
-        }
-      },
-      "ForecastLocation": {
-        "required": [
-          "code",
-          "name",
-          "basinCode",
-          "riverBranchCode",
-          "referenceStationName",
-          "requestedLatitude",
-          "requestedLongitude",
-          "provider",
-          "modelVersion",
-          "status",
-          "gridVerificationStatus",
-          "verificationEvidence",
-          "grid",
-          "reference"
-        ],
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "basinCode": {
-            "type": "string"
-          },
-          "riverBranchCode": {
-            "type": "string"
-          },
-          "referenceStationName": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "requestedLatitude": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "requestedLongitude": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
-            "type": [
-              "null",
-              "number",
-              "string"
-            ],
-            "format": "double"
-          },
-          "provider": {
-            "type": "string"
-          },
-          "modelVersion": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "gridVerificationStatus": {
-            "type": "string"
-          },
-          "verificationEvidence": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "grid": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FlowGrid"
-              }
-            ]
-          },
-          "reference": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FlowRiskReference"
-              }
-            ]
-          },
-          "isEnabled": {
-            "type": "boolean"
-          },
-          "thresholdStatus": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        }
-      },
-      "ForecastBasinSummary": {
-        "required": [
-          "basinCode",
-          "locations"
-        ],
-        "type": "object",
-        "properties": {
-          "basinCode": {
-            "type": "string"
-          },
-          "locations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ForecastLocationSummary"
-            }
-          }
-        }
-      },
-      "ForecastLocationSummary": {
-        "required": [
-          "locationCode",
-          "displayName",
-          "locationStatus",
-          "forecastStatus",
-          "summary",
-          "dataQuality"
-        ],
-        "type": "object",
-        "properties": {
-          "locationCode": {
-            "type": "string"
-          },
-          "displayName": {
-            "type": "string"
-          },
-          "locationStatus": {
-            "type": "string"
-          },
-          "forecastStatus": {
-            "type": "string"
-          },
-          "summary": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FlowForecastSummary"
-              }
-            ]
-          },
-          "dataQuality": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/FlowForecastQuality"
-              }
-            ]
-          }
-        }
-      },
-      "AreaHydrology": {
-        "required": [
-          "areaCode",
-          "mappingStatus",
-          "impactStatus",
-          "associations",
-          "basins",
-          "limitations"
-        ],
-        "type": "object",
-        "properties": {
-          "areaCode": {
-            "type": "string"
-          },
-          "mappingStatus": {
-            "type": "string"
-          },
-          "impactStatus": {
-            "type": "string"
-          },
-          "associations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AreaBasinLink"
-            }
-          },
-          "basins": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ForecastBasinDetail"
-            }
-          },
-          "limitations": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "AreaBasinLink": {
-        "required": [
-          "areaCode",
-          "basinCode",
-          "associationType",
-          "mappingSource",
-          "verificationStatus"
-        ],
-        "type": "object",
-        "properties": {
-          "areaCode": {
-            "type": "string"
-          },
-          "basinCode": {
-            "type": "string"
-          },
-          "associationType": {
-            "type": "string"
-          },
-          "mappingSource": {
-            "type": "string"
-          },
-          "verificationStatus": {
-            "type": "string"
-          }
-        }
       }
     }
   },
   "tags": [
     {
       "name": "AccountProfile"
+    },
+    {
+      "name": "AdminAreaModerators"
     },
     {
       "name": "AdminCatalog"
@@ -9113,6 +10702,9 @@
     },
     {
       "name": "AdminUsers"
+    },
+    {
+      "name": "AreaModeration"
     },
     {
       "name": "Auth"
@@ -9130,7 +10722,16 @@
       "name": "CommunityReports"
     },
     {
+      "name": "DirectFlowForecasts"
+    },
+    {
       "name": "FollowedCatalog"
+    },
+    {
+      "name": "ForecastFollows"
+    },
+    {
+      "name": "ForecastGeography"
     },
     {
       "name": "HistoricalForecasts"

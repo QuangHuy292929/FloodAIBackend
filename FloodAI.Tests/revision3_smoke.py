@@ -1,6 +1,7 @@
 """Run Revision 3 HTTP, authorization and migration checks in a disposable PostgreSQL cluster."""
 
 import argparse
+import base64
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
@@ -16,6 +17,7 @@ from multi_basin_smoke import app
 
 PRIOR = "20261126170531_AddHydrologyMetadata"
 CURRENT = "20261129041017_AddMultiBasinForecastRegistry"
+ASSIGNMENTS = "20261129050415_AddAreaModeratorAssignments"
 FLAGS = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 ROOT = Path(__file__).resolve().parents[1]
 DLL = ROOT / "FloodAI.Api/bin/Debug/net10.0/FloodAI.Api.dll"
@@ -35,21 +37,24 @@ def run(*args, expected=0):
     return output.strip()
 
 
-def call(base, path, status=200, method="GET", body=None, token=None):
+def call(base, path, status=200, method="GET", body=None, token=None, content_type="application/json"):
     headers = {"Accept": "application/json"}
     if body is not None:
-        headers["Content-Type"] = "application/json"
+        headers["Content-Type"] = content_type
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    data = None if body is None else json.dumps(body).encode()
+    data = body if body is None or isinstance(body, bytes) else json.dumps(body).encode()
     req = Request(base + path, data=data, headers=headers, method=method)
     try:
         response = urlopen(req, timeout=20)
     except HTTPError as error:
         response = error
     with response:
-        assert response.status == status, (method, path, response.status, status, response.read())
+        expected = (status,) if isinstance(status, int) else status
+        assert response.status in expected, (method, path, response.status, status, response.read())
         raw = response.read()
+        if response.headers.get_content_type().startswith("image/"):
+            return raw
         return json.loads(raw) if raw else None
 
 
@@ -147,10 +152,170 @@ def exercise_http(base, sql, output):
     previous = json.loads((ROOT / "docs/openapi.v1.json").read_text(encoding="utf-8-sig"))
     for path, operations in previous["paths"].items():
         assert set(operations) <= set(openapi["paths"][path]), path
+    for path in ("/api/v1/moderation/queue", "/api/v1/moderation/reports"):
+        assert {"200", "400", "401", "403"} <= openapi["paths"][path]["get"]["responses"].keys()
     openapi.pop("servers", None)
     output.write_text(json.dumps(openapi, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     assert sql("SELECT count(*) FROM user_forecast_follows") == "1"
     return sum(len(operations) for operations in openapi["paths"].values())
+
+
+def exercise_assignments(base, sql):
+    def login(name):
+        return call(base, "/api/v1/auth/login", method="POST",
+                    body={"email": f"{name}@example.test", "password": "local revision3 smoke test password"})
+
+    admin = login("admin")
+    author = login("author")
+    other = login("other")
+    admin_token = admin["accessToken"]
+    author_token = author["accessToken"]
+    user_id = author["user"]["id"]
+    other_id = other["user"]["id"]
+    area_id = int(sql("SELECT id FROM areas WHERE code='revision'"))
+    other_area_id = int(sql(
+        "INSERT INTO areas (code,name,level,is_active) VALUES ('revision_two','Revision Two','PROVINCE',true) RETURNING id"))
+    inactive_area_id = int(sql(
+        "INSERT INTO areas (code,name,level,is_active) VALUES ('inactive','Inactive','PROVINCE',false) RETURNING id"))
+    path = f"/api/v1/admin/areas/{area_id}/moderators"
+    target = path + f"/{user_id}"
+    call(base, path, 401)
+    call(base, path, 403, token=author_token)
+    call(base, target, 403, "PUT", token=author_token)
+    call(base, target, 403, "DELETE", token=author_token)
+    call(base, "/api/v1/admin/areas/999999/moderators", 404, token=admin_token)
+    call(base, f"/api/v1/admin/areas/{inactive_area_id}/moderators/{user_id}", 404, "PUT", token=admin_token)
+    call(base, path + "/999999", 404, "PUT", token=admin_token)
+    call(base, path + f"/{admin['user']['id']}", 404, "PUT", token=admin_token)
+    assert call(base, path, token=admin_token) == []
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        requests = [pool.submit(call, base, target, 204, "PUT", token=admin_token) for _ in range(2)]
+        for request in requests:
+            request.result()
+    assigned = call(base, path, token=admin_token)
+    assert len(assigned) == 1
+    assert assigned[0]["userId"] == user_id and assigned[0]["assignedById"] == admin["user"]["id"]
+    assert assigned[0]["areaId"] == area_id and assigned[0]["assignedAt"]
+    assert sql(f"SELECT count(*) FROM area_moderator_assignments WHERE area_id={area_id} AND user_id={user_id}") == "1"
+    assert login("author")["user"]["role"] == "USER"
+    call(base, path + f"/{other_id}", 204, "PUT", token=admin_token)
+    second = f"/api/v1/admin/areas/{other_area_id}/moderators"
+    call(base, second + f"/{user_id}", 204, "PUT", token=admin_token)
+    assert {entry["userId"] for entry in call(base, path, token=admin_token)} == {user_id, other_id}
+    assert [entry["userId"] for entry in call(base, second, token=admin_token)] == [user_id]
+
+    for _ in range(2):
+        call(base, target, 204, "DELETE", token=admin_token)
+    assert [entry["userId"] for entry in call(base, path, token=admin_token)] == [other_id]
+    assert sql(f"SELECT count(*) FROM area_moderator_assignments WHERE user_id={user_id} AND area_id={area_id}"
+               f" AND revoked_at IS NOT NULL AND revoked_by_id={admin['user']['id']}") == "1"
+    call(base, target, 204, "PUT", token=admin_token)
+    assert sql(f"SELECT count(*) FROM area_moderator_assignments WHERE user_id={user_id} AND area_id={area_id}") == "2"
+
+
+def exercise_scoped_moderation(base, sql):
+    def api(path, *args, **kwargs):
+        return call(base, "/api/v1" + path, *args, **kwargs)
+
+    def login(name):
+        return api("/auth/login", method="POST",
+                   body={"email": f"{name}@example.test", "password": "local revision3 smoke test password"})
+
+    api("/auth/register", 201, "POST", {"email": "resident@example.test",
+        "password": "local revision3 smoke test password", "displayName": "Resident"})
+    resident, first, second, admin = (
+        login(name)["accessToken"] for name in ("resident", "author", "other", "admin"))
+    province = int(sql("SELECT id FROM areas WHERE code='revision'"))
+    outside = int(sql("SELECT id FROM areas WHERE code='revision_two'"))
+    child = int(sql(f"INSERT INTO areas (code,name,level,parent_id,is_active) "
+                    f"VALUES ('revision_child','Child','DISTRICT',{province},true) RETURNING id"))
+    ward = int(sql(f"INSERT INTO areas (code,name,level,parent_id,is_active) "
+                   f"VALUES ('revision_ward','Ward','WARD',{child},true) RETURNING id"))
+    unassigned = int(sql("INSERT INTO areas (code,name,level,is_active) "
+                         "VALUES ('revision_unassigned','Unassigned','PROVINCE',true) RETURNING id"))
+
+    def post(area, token=resident):
+        return api("/posts", 201, "POST", {"areaId": area, "title": "Review in area",
+                   "content": "Pending by area", "postType": "DISCUSSION",
+                   "observedAt": datetime.now(timezone.utc).isoformat()}, token)["id"]
+
+    local_post, outside_post, fallback_post, own_post = post(ward), post(outside), post(unassigned), post(ward, second)
+    api("/moderation/queue", 401)
+    api("/moderation/queue", 403, token=resident)
+    api("/admin/moderation/queue", 403, token=second)
+    queue = api("/moderation/queue", token=second)["items"]
+    assert [item["id"] for item in queue] == [local_post, own_post]
+    assert all(item["areaId"] == ward for item in queue)
+    fallback_queue = api("/admin/moderation/queue?unassigned=true", token=admin)["items"]
+    assert [item["id"] for item in fallback_queue] == [fallback_post]
+    api(f"/moderation/posts/{outside_post}/approve", 404, "POST", token=second)
+    api(f"/moderation/posts/{own_post}/approve", 403, "POST", token=second)
+    api(f"/moderation/posts/{local_post}/reject", 400, "POST", token=second)
+    api(f"/posts/{local_post}", 404)
+
+    image = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aE0sAAAAASUVORK5CYII=")
+    boundary = "FloodAIRevision3Image"
+    upload = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"sample.png\"\r\n"
+              "Content-Type: image/png\r\n\r\n").encode() + image + f"\r\n--{boundary}--\r\n".encode()
+    media_ids = [
+        api(f"/posts/{item}/media", 201, "POST", upload, resident,
+            content_type=f"multipart/form-data; boundary={boundary}")["id"]
+        for item in (local_post, outside_post)
+    ]
+    api(f"/posts/{local_post}/media/{media_ids[0]}", 404, token=second)
+    assert api(f"/moderation/posts/{local_post}/media/{media_ids[0]}", token=second) == image
+    api(f"/moderation/posts/{outside_post}/media/{media_ids[1]}", 404, token=second)
+    api(f"/moderation/posts/{local_post}/media/{media_ids[1]}", 404, token=second)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        requests = [pool.submit(api, f"/moderation/posts/{local_post}/approve", (204, 409), "POST", token=token)
+                    for token in (first, second)]
+        results = [request.result() for request in requests]
+    assert sum(result is None for result in results) == 1
+    assert [result["status"] for result in results if result] == [409]
+    assert sql(f"SELECT count(*) FROM moderation_actions WHERE post_id={local_post}") == "1"
+    assert api(f"/posts/{local_post}")["moderationStatus"] == "APPROVED"
+
+    api(f"/admin/posts/{outside_post}/approve", 204, "POST", token=admin)
+    local_comment = api(f"/posts/{local_post}/comments", 201, "POST", {"content": "Open comment"}, resident)
+    outside_comment = api(f"/posts/{outside_post}/comments", 201, "POST", {"content": "Outside"}, resident)
+    assert local_comment["moderationStatus"] == "APPROVED"
+    local_comment_id, outside_comment_id = local_comment["id"], outside_comment["id"]
+    local_report = api("/content-reports", 201, "POST",
+                       {"commentId": local_comment_id, "reason": "Review this comment"}, first)["id"]
+    outside_report = api("/content-reports", 201, "POST",
+                         {"commentId": outside_comment_id, "reason": "Outside report"}, first)["id"]
+    own_report = api("/content-reports", 201, "POST",
+                     {"postId": local_post, "reason": "My own report"}, second)["id"]
+    reports = api("/moderation/reports", token=second)["items"]
+    assert {report["id"] for report in reports} == {local_report, own_report}
+    resolution = {"resolution": "RESOLVED", "reason": "Reviewed"}
+    api(f"/moderation/reports/{outside_report}/resolve", 404, "POST", resolution, second)
+    api(f"/moderation/reports/{own_report}/resolve", 403, "POST", resolution, second)
+    api(f"/moderation/posts/{local_post}/hide", 403, "POST", {"reason": "Own report"}, second)
+    api(f"/moderation/comments/{local_comment_id}/hide", 403, "POST", {"reason": "Own report"}, first)
+    api(f"/moderation/reports/{local_report}/resolve", 204, "POST", resolution, second)
+    api(f"/moderation/reports/{local_report}/resolve", 409, "POST", resolution, second)
+    assert api(f"/posts/{local_post}/comments")["items"][0]["id"] == local_comment_id
+    api(f"/moderation/comments/{outside_comment_id}/hide", 404, "POST", {"reason": "Outside"}, second)
+    api(f"/moderation/comments/{local_comment_id}/hide", 204, "POST", {"reason": "Test hide"}, second)
+    assert api(f"/posts/{local_post}/comments")["items"] == []
+    api(f"/comments/{local_comment_id}", 204, "PATCH", {"content": "Edited for review"}, resident)
+    assert [item["id"] for item in api("/moderation/queue?kind=comment", token=second)["items"]] == [local_comment_id]
+    api(f"/moderation/comments/{local_comment_id}/approve", 204, "POST", token=second)
+
+    api(f"/posts/{local_post}", 200, "PATCH", {"areaId": outside}, resident)
+    api(f"/moderation/posts/{local_post}/approve", 404, "POST", token=second)
+    api(f"/moderation/posts/{local_post}/media/{media_ids[0]}", 404, token=second)
+    assert local_post in {item["id"] for item in api("/moderation/queue", token=first)["items"]}
+    api(f"/admin/posts/{fallback_post}/approve", 204, "POST", token=admin)
+
+    second_id = int(sql("SELECT id FROM users WHERE email='other@example.test'"))
+    api(f"/admin/areas/{province}/moderators/{second_id}", 204, "DELETE", token=admin)
+    api("/moderation/queue", 403, token=second)
+    api(f"/moderation/posts/{own_post}/approve", 403, "POST", token=second)
+    api(f"/moderation/comments/{local_comment_id}/hide", 403, "POST", {"reason": "Revoked"}, second)
 
 
 def main(ef, output):
@@ -203,19 +368,32 @@ def main(ef, output):
             timestamp = sql("SELECT published_at FROM forecast_registry_documents")
             run("dotnet", str(DLL), "--publish-forecast-registry", str(published))
             assert sql("SELECT published_at FROM forecast_registry_documents") == timestamp
+            migrate(ASSIGNMENTS)
+            assert sql("SELECT relrowsecurity FROM pg_class WHERE relname='area_moderator_assignments'") == "t"
             with app(DLL, working, "revision3", "https://flood-api.open-meteo.com/") as base:
                 details = call(base, "/api/v1/forecast-locations/nong_son")
                 assert details["capabilities"] == ["GLOFAS_DIRECT", "XGBOOST_RESEARCH"]
                 operation_count = exercise_http(base, sql, output)
+                exercise_assignments(base, sql)
+                try:
+                    exercise_scoped_moderation(base, sql)
+                except AssertionError:
+                    log = (working / "revision3.log").read_text(encoding="utf-8", errors="replace")
+                    print("\n".join(log.splitlines()[-65:]))
+                    raise
+            migrate(CURRENT)
+            assert sql("SELECT to_regclass('area_moderator_assignments') IS NULL") == "t"
             migrate(PRIOR)
             assert sql("SELECT to_regclass('forecast_registry_documents') IS NULL") == "t"
             assert sql("SELECT to_regclass('user_forecast_follows') IS NULL") == "t"
             assert sql("SELECT row_to_json(areas)::text FROM areas WHERE code='revision'") == before
-            assert sql("SELECT count(*) FROM post_comments WHERE moderation_status='APPROVED'") == "1"
+            assert sql("SELECT count(*) FROM post_comments WHERE moderation_status='APPROVED'") == "3"
             migrate(CURRENT)
             assert sql("SELECT jsonb_array_length(document->'locations') FROM forecast_registry_documents") == "7"
-            print(f"Revision 3 passed: PostgreSQL upgrade/rollback/reapply, DB publication, OpenAPI "
-                  f"compatibility ({operation_count} operations), HTTP authorization, follows and moderation.")
+            migrate(ASSIGNMENTS)
+            assert sql("SELECT count(*) FROM area_moderator_assignments") == "0"
+            print(f"Passed: PostgreSQL upgrade/rollback/reapply, DB publication, OpenAPI compatibility "
+                  f"({operation_count} operations), HTTP authorization, follows, area assignments and scoped moderation.")
         finally:
             run("pg_ctl", "stop", "-D", str(db), "-m", "fast", "-w")
 

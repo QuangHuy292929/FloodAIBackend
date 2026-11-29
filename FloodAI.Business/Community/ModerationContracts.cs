@@ -4,7 +4,8 @@ public enum ModerationResult
 {
     Applied,
     NotFound,
-    Conflict
+    Conflict,
+    Forbidden
 }
 
 public enum ModerationDecision

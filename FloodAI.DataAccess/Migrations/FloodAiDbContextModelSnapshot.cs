@@ -75,6 +75,60 @@ namespace FloodAI.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FloodAI.DataAccess.Entities.AreaModeratorAssignment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AreaId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("area_id");
+
+                    b.Property<DateTimeOffset>("AssignedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("assigned_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<long>("AssignedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("assigned_by_id");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<long?>("RevokedById")
+                        .HasColumnType("bigint")
+                        .HasColumnName("revoked_by_id");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AreaId");
+
+                    b.HasIndex("AssignedById");
+
+                    b.HasIndex("RevokedById");
+
+                    b.HasIndex("UserId", "AreaId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_area_moderator_assignments_active")
+                        .HasFilter("revoked_at IS NULL");
+
+                    b.ToTable("area_moderator_assignments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_area_moderator_assignments_revocation", "(revoked_at IS NULL AND revoked_by_id IS NULL) OR (revoked_at >= assigned_at AND revoked_at IS NOT NULL AND revoked_by_id IS NOT NULL)");
+                        });
+                });
+
             modelBuilder.Entity("FloodAI.DataAccess.Entities.Basin", b =>
                 {
                     b.Property<long>("Id")
@@ -1067,6 +1121,34 @@ namespace FloodAI.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("FloodAI.DataAccess.Entities.AreaModeratorAssignment", b =>
+                {
+                    b.HasOne("FloodAI.DataAccess.Entities.Area", null)
+                        .WithMany()
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FloodAI.DataAccess.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FloodAI.DataAccess.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("RevokedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FloodAI.DataAccess.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("FloodAI.DataAccess.Entities.CatalogAction", b =>

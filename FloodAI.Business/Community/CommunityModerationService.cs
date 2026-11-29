@@ -4,11 +4,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FloodAI.Business.Community;
 
-public sealed class CommunityModerationService(FloodAiDbContext dbContext)
+public sealed class CommunityModerationService(FloodAiDbContext dbContext, AreaModerationScope scope)
 {
     public Task<CommunityPage<ModerationQueueItem>> GetQueueAsync(
-        bool comments, int page, int pageSize, CancellationToken cancellationToken) =>
-        (comments ? PendingComments() : PendingPosts()).PageAsync(page, pageSize, cancellationToken);
+        bool comments, int page, int pageSize, CancellationToken cancellationToken,
+        long? moderatorId = null, bool unassigned = false)
+    {
+        var areas = moderatorId.HasValue || unassigned ? scope.AreaIds(moderatorId) : null;
+        var items = comments ? PendingComments(areas, unassigned) : PendingPosts(areas, unassigned);
+        return items.PageAsync(page, pageSize, cancellationToken);
+    }
 
     public Task<CommunityPage<ModerationHistoryItem>> GetHistoryAsync(
         long? postId, long? commentId, int page, int pageSize, CancellationToken cancellationToken) =>
@@ -21,15 +26,19 @@ public sealed class CommunityModerationService(FloodAiDbContext dbContext)
             .PageAsync(page, pageSize, cancellationToken);
 
     public async Task<ModerationResult> DecidePostAsync(long adminId, long postId, ModerationDecision decision,
-        string? reason, CancellationToken cancellationToken)
+        string? reason, CancellationToken cancellationToken, bool areaScoped = false)
     {
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        var post = await dbContext.CommunityPosts.FromSqlInterpolated($"""
-            SELECT * FROM community_posts WHERE id = {postId} AND deleted_at IS NULL FOR UPDATE
-            """).SingleOrDefaultAsync(cancellationToken);
-        if (post is null)
+        var post = await LockPostAsync(postId, cancellationToken);
+        if (post is null || post.DeletedAt is not null ||
+            (areaScoped && !await scope.CanModerateAsync(adminId, post.AreaId, cancellationToken)))
         {
             return ModerationResult.NotFound;
+        }
+        if (areaScoped && (post.AuthorId == adminId ||
+            await HasReportedAsync(adminId, post.Id, null, cancellationToken)))
+        {
+            return ModerationResult.Forbidden;
         }
 
         var state = NextState(post.ModerationStatus, decision);
@@ -47,16 +56,31 @@ public sealed class CommunityModerationService(FloodAiDbContext dbContext)
     }
 
     public async Task<ModerationResult> DecideCommentAsync(long adminId, long commentId, ModerationDecision decision,
-        string? reason, CancellationToken cancellationToken)
+        string? reason, CancellationToken cancellationToken, bool areaScoped = false)
     {
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var postId = await dbContext.PostComments.Where(comment => comment.Id == commentId && comment.DeletedAt == null)
+            .Select(comment => (long?)comment.PostId).SingleOrDefaultAsync(cancellationToken);
+        if (postId is null)
+            return ModerationResult.NotFound;
+
+        // Lock the parent first so a concurrent edit cannot move the comment to another area.
+        var post = await LockPostAsync(postId.Value, cancellationToken);
+        if (post is null || post.DeletedAt is not null ||
+            (areaScoped && !await scope.CanModerateAsync(adminId, post.AreaId, cancellationToken)))
+        {
+            return ModerationResult.NotFound;
+        }
+
         var comment = await dbContext.PostComments.FromSqlInterpolated($"""
             SELECT * FROM post_comments WHERE id = {commentId} AND deleted_at IS NULL FOR UPDATE
             """).SingleOrDefaultAsync(cancellationToken);
-        if (comment is null || !await dbContext.CommunityPosts.AnyAsync(post =>
-            post.Id == comment.PostId && post.DeletedAt == null, cancellationToken))
-        {
+        if (comment is null)
             return ModerationResult.NotFound;
+        if (areaScoped && (comment.AuthorId == adminId ||
+            await HasReportedAsync(adminId, null, comment.Id, cancellationToken)))
+        {
+            return ModerationResult.Forbidden;
         }
 
         var state = NextState(comment.ModerationStatus, decision);
@@ -74,9 +98,17 @@ public sealed class CommunityModerationService(FloodAiDbContext dbContext)
     }
 
     public Task<CommunityPage<ModerationReportItem>> GetReportsAsync(
-        long? postId, long? commentId, int page, int pageSize, CancellationToken cancellationToken)
+        long? postId, long? commentId, int page, int pageSize, CancellationToken cancellationToken,
+        long? moderatorId = null)
     {
         var pending = dbContext.ContentReports.AsNoTracking().Where(report => report.Status == CommunityRules.Pending);
+        if (moderatorId.HasValue)
+        {
+            var areas = scope.AreaIds(moderatorId);
+            pending = pending.Where(report => areas.Contains(
+                report.PostId != null ? report.Post!.AreaId : report.Comment!.Post.AreaId));
+        }
+
         var ranked = pending.Where(report => (postId == null || report.PostId == postId) &&
                 (commentId == null || report.CommentId == commentId))
             .Select(report => new
@@ -118,6 +150,49 @@ public sealed class CommunityModerationService(FloodAiDbContext dbContext)
             .PageAsync(page, pageSize, cancellationToken);
 
     public async Task<ModerationResult> ResolveReportAsync(
+        long adminId, long id, string resolution, string reason, CancellationToken cancellationToken,
+        bool areaScoped = false)
+    {
+        if (!areaScoped)
+            return await SaveReportResolutionAsync(adminId, id, resolution, reason, cancellationToken);
+
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var target = await dbContext.ContentReports.AsNoTracking().Where(report => report.Id == id)
+            .Select(report => new
+            {
+                ParentPostId = report.PostId ?? report.Comment!.PostId,
+                TargetAuthorId = report.PostId != null ? report.Post!.AuthorId : report.Comment!.AuthorId,
+                report.PostId,
+                report.CommentId
+            }).SingleOrDefaultAsync(cancellationToken);
+        if (target is null)
+            return ModerationResult.NotFound;
+
+        var post = await LockPostAsync(target.ParentPostId, cancellationToken);
+        if (post is null || !await scope.CanModerateAsync(adminId, post.AreaId, cancellationToken))
+            return ModerationResult.NotFound;
+        if (target.TargetAuthorId == adminId ||
+            await HasReportedAsync(adminId, target.PostId, target.CommentId, cancellationToken))
+        {
+            return ModerationResult.Forbidden;
+        }
+
+        var result = await SaveReportResolutionAsync(adminId, id, resolution, reason, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
+    private Task<bool> HasReportedAsync(long moderatorId, long? postId, long? commentId,
+        CancellationToken cancellationToken) =>
+        dbContext.ContentReports.AnyAsync(report => report.ReporterId == moderatorId &&
+            report.PostId == postId && report.CommentId == commentId, cancellationToken);
+
+    private Task<CommunityPost?> LockPostAsync(long postId, CancellationToken cancellationToken) =>
+        dbContext.CommunityPosts.FromSqlInterpolated($"""
+            SELECT * FROM community_posts WHERE id = {postId} FOR UPDATE
+            """).SingleOrDefaultAsync(cancellationToken);
+
+    private async Task<ModerationResult> SaveReportResolutionAsync(
         long adminId, long id, string resolution, string reason, CancellationToken cancellationToken)
     {
         var resolvedAt = DateTimeOffset.UtcNow;
@@ -136,23 +211,33 @@ public sealed class CommunityModerationService(FloodAiDbContext dbContext)
             : ModerationResult.NotFound;
     }
 
-    private IQueryable<ModerationQueueItem> PendingPosts() =>
-        dbContext.CommunityPosts.AsNoTracking()
-            .Where(post => post.DeletedAt == null && post.ModerationStatus == CommunityRules.Pending)
-            .OrderBy(post => post.Id)
+    private IQueryable<ModerationQueueItem> PendingPosts(IQueryable<long>? areas, bool unassigned)
+    {
+        var posts = dbContext.CommunityPosts.AsNoTracking()
+            .Where(post => post.DeletedAt == null && post.ModerationStatus == CommunityRules.Pending);
+        if (areas is not null)
+            posts = posts.Where(post => areas.Contains(post.AreaId) != unassigned);
+
+        return posts.OrderBy(post => post.Id)
             .Select(post => new ModerationQueueItem("POST", post.Id, null, post.AreaId,
                 new CommunityAuthor(post.AuthorId, post.Author.DisplayName), post.Title, post.Content,
                 post.Media.OrderBy(media => media.SortOrder).ThenBy(media => media.Id)
                     .Select(media => new CommunityMedia(media.Id, media.MediaType, media.SortOrder)).ToList()));
+    }
 
-    private IQueryable<ModerationQueueItem> PendingComments() =>
-        dbContext.PostComments.AsNoTracking()
+    private IQueryable<ModerationQueueItem> PendingComments(IQueryable<long>? areas, bool unassigned)
+    {
+        var comments = dbContext.PostComments.AsNoTracking()
             .Where(comment => comment.DeletedAt == null && comment.ModerationStatus == CommunityRules.Pending &&
-                CommunityQueries.PublishedPosts(dbContext).Any(post => post.Id == comment.PostId))
-            .OrderBy(comment => comment.CreatedAt).ThenBy(comment => comment.Id)
+                CommunityQueries.PublishedPosts(dbContext).Any(post => post.Id == comment.PostId));
+        if (areas is not null)
+            comments = comments.Where(comment => areas.Contains(comment.Post.AreaId) != unassigned);
+
+        return comments.OrderBy(comment => comment.CreatedAt).ThenBy(comment => comment.Id)
             .Select(comment => new ModerationQueueItem("COMMENT", comment.Id, comment.PostId, comment.Post.AreaId,
                 new CommunityAuthor(comment.AuthorId, comment.Author.DisplayName), null, comment.Content,
                 Array.Empty<CommunityMedia>()));
+    }
 
     private async Task SaveDecisionAsync(long adminId, long? postId, long? commentId,
         ModerationDecision decision, string? reason, CancellationToken cancellationToken)

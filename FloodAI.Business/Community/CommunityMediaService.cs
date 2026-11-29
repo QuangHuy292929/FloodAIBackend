@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace FloodAI.Business.Community;
 
 public sealed class CommunityMediaService(
-    FloodAiDbContext dbContext, CommunityPostService posts, ICommunityMediaStore storage)
+    FloodAiDbContext dbContext, CommunityPostService posts, ICommunityMediaStore storage, AreaModerationScope scope)
 {
     public async Task<(CommunityMedia? Media, bool LimitReached)> AddAsync(
         long userId, long postId, string mediaType, Stream content, CancellationToken cancellationToken)
@@ -49,14 +49,32 @@ public sealed class CommunityMediaService(
         return (new CommunityMedia(media.Id, media.MediaType, media.SortOrder), false);
     }
 
-    public async Task<(Stream Content, string MediaType)?> OpenAsync(
-        long postId, long mediaId, long? viewerId, bool isAdmin, CancellationToken cancellationToken)
+    public Task<(Stream Content, string MediaType)?> OpenAsync(
+        long postId, long mediaId, long? viewerId, bool isAdmin, CancellationToken cancellationToken) =>
+        OpenMediaAsync(MediaForPost(postId, mediaId).Where(media => isAdmin || media.Post.AuthorId == viewerId ||
+            CommunityQueries.PublishedPosts(dbContext).Any(post => post.Id == media.PostId)), cancellationToken);
+
+    public Task<(Stream Content, string MediaType)?> OpenForModerationAsync(
+        long postId, long mediaId, long? moderatorId, CancellationToken cancellationToken)
     {
-        var media = await dbContext.PostMedia.AsNoTracking().Where(media =>
-                media.Id == mediaId && media.PostId == postId && media.Post.DeletedAt == null &&
-                (isAdmin || media.Post.AuthorId == viewerId ||
-                 CommunityQueries.PublishedPosts(dbContext).Any(post => post.Id == media.PostId)))
-            .Select(media => new { media.StorageKey, media.MediaType }).SingleOrDefaultAsync(cancellationToken);
+        var media = MediaForPost(postId, mediaId);
+        if (moderatorId.HasValue)
+        {
+            var areas = scope.AreaIds(moderatorId);
+            media = media.Where(item => areas.Contains(item.Post.AreaId));
+        }
+        return OpenMediaAsync(media, cancellationToken);
+    }
+
+    private IQueryable<PostMedia> MediaForPost(long postId, long mediaId) =>
+        dbContext.PostMedia.AsNoTracking().Where(media =>
+            media.Id == mediaId && media.PostId == postId && media.Post.DeletedAt == null);
+
+    private async Task<(Stream Content, string MediaType)?> OpenMediaAsync(
+        IQueryable<PostMedia> query, CancellationToken cancellationToken)
+    {
+        var media = await query.Select(item => new { item.StorageKey, item.MediaType })
+            .SingleOrDefaultAsync(cancellationToken);
         if (media is null || media.MediaType is not ("image/jpeg" or "image/png" or "image/webp"))
         {
             return null;

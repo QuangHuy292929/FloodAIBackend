@@ -16,6 +16,7 @@ using FloodAI.DataAccess;
 using FloodAI.DataAccess.Entities;
 using FloodAI.DataAccess.Observations;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -43,7 +44,9 @@ builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<PasswordResetEmailSender>();
 builder.Services.AddAuthentication(AccountBearerHandler.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, AccountBearerHandler>(AccountBearerHandler.SchemeName, _ => { });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options => options.AddPolicy(AreaModerationRequirement.Policy,
+    policy => policy.RequireAuthenticatedUser().AddRequirements(new AreaModerationRequirement())));
+builder.Services.AddScoped<IAuthorizationHandler, AreaModerationAuthorization>();
 builder.Services.AddScoped<HydrologyCatalogService>();
 builder.Services.AddScoped<AdminHydrologyCatalogService>();
 builder.Services.AddScoped<AdminDataCatalogService>();
@@ -52,6 +55,8 @@ builder.Services.AddScoped<CommunityPostService>();
 builder.Services.AddScoped<CommunityCommentsService>();
 builder.Services.AddScoped<CommunityMediaService>();
 builder.Services.AddScoped<CommunityModerationService>();
+builder.Services.AddScoped<AreaModerationScope>();
+builder.Services.AddScoped<AreaModeratorAssignmentService>();
 builder.Services.AddScoped<FollowService>();
 builder.Services.AddScoped<ForecastFollowService>();
 builder.Services.AddSingleton<ICommunityMediaStore, LocalCommunityMediaStore>();

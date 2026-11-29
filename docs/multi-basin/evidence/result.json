@@ -1,0 +1,40 @@
+{
+  "live": {
+    "nong_son": {
+      "gridId": "glofas_v4:15.725:108.025",
+      "status": "VALID",
+      "peak": 2889.68,
+      "peakDateUtc": "2026-11-30",
+      "signal": "EXTREME_FLOW_SIGNAL",
+      "snapshot": "live-snapshots/nong_son/2026-11-29/20261129T0353190960828Z-6bea337513fe4682af547fbbeb815b21.json"
+    },
+    "thanh_my": {
+      "gridId": "glofas_v4:15.725:107.775",
+      "status": "VALID",
+      "peak": 936.56,
+      "peakDateUtc": "2026-11-29",
+      "signal": "EXTREME_FLOW_SIGNAL",
+      "snapshot": "live-snapshots/thanh_my/2026-11-29/20261129T0353199475734Z-bb3bfe0b93424e9c92b1b2189ae2cddc.json"
+    },
+    "son_tay": {
+      "gridId": "glofas_v4:21.175:105.525",
+      "status": "VALID",
+      "peak": 2284.6,
+      "peakDateUtc": "2026-11-29",
+      "signal": "NORMAL_FLOW",
+      "snapshot": "live-snapshots/son_tay/2026-11-29/20261129T0353215523546Z-7e917d8365b041ebafb90184f3d82f49.json"
+    },
+    "cung_son": {
+      "gridId": "glofas_v4:13.025:108.975",
+      "status": "VALID",
+      "peak": 1411.54,
+      "peakDateUtc": "2026-11-30",
+      "signal": "HIGH_FLOW",
+      "snapshot": "live-snapshots/cung_son/2026-11-29/20261129T0353223692578Z-f87176f64096421fb76f664695ce8082.json"
+    }
+  },
+  "isolatedOutage": {
+    "nong_son": "UNAVAILABLE",
+    "thanh_my": "PARTIAL"
+  }
+}

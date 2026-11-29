@@ -1,0 +1,41 @@
+{
+  "stale": {
+    "httpStatus": 200,
+    "dataQuality": {
+      "status": "STALE",
+      "freshnessStatus": "STALE",
+      "gridVerificationStatus": "VERIFIED",
+      "isStale": true,
+      "fallbackSnapshotFetchedAt": "2026-11-29T03:33:22.0677885+00:00",
+      "fallbackSource": "SAVED_GLOFAS_SNAPSHOT",
+      "providerRunRelation": "UNKNOWN",
+      "limitations": [
+        "MODEL_GRID_REFERENCE",
+        "MODEL_MINOR_VERSION_UNAVAILABLE",
+        "SERIES_ISSUE_TIME_UNAVAILABLE",
+        "RETRIEVAL_DAY_OFFSET_NOT_MODEL_LEAD",
+        "CONSOLIDATED_V4_PERCENTILE_SIGNAL",
+        "NO_VALIDATED_WATER_LEVEL_OR_OFFICIAL_ALERT",
+        "NO_INDEPENDENT_OPERATIONAL_SKILL_EVALUATION",
+        "PROVIDER_METADATA_UNVERIFIED",
+        "STALE_SNAPSHOT_FALLBACK"
+      ]
+    },
+    "snapshotId": "20261129T0333220677885Z-90c5d026e07f4b80bd4c471ed5bbab94"
+  },
+  "unavailable": {
+    "httpStatus": 503,
+    "dataQuality": {
+      "status": "UNAVAILABLE",
+      "freshnessStatus": "UNKNOWN",
+      "gridVerificationStatus": "UNKNOWN",
+      "isStale": false,
+      "fallbackSnapshotFetchedAt": null,
+      "fallbackSource": null,
+      "providerRunRelation": "UNKNOWN",
+      "limitations": [
+        "NO_USABLE_FORECAST"
+      ]
+    }
+  }
+}

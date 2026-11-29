@@ -1,0 +1,68 @@
+{
+  "basinCode": "song_ba",
+  "locations": [
+    {
+      "locationCode": "cung_son",
+      "displayName": "Củng Sơn · đoạn sông mô hình",
+      "locationStatus": "ACTIVE",
+      "forecastStatus": "VALID",
+      "summary": {
+        "forecastPeriodStartUtc": "2026-11-29",
+        "forecastPeriodEndUtc": "2026-12-06",
+        "peakDateUtc": "2026-11-30",
+        "peakDischargeM3s": 1411.54,
+        "overallFlowSignal": "HIGH_FLOW",
+        "trend": "FLUCTUATING",
+        "firstHighFlowDateUtc": "2026-11-29",
+        "highFlowDayCount": 5,
+        "extremeFlowDayCount": 0,
+        "consecutiveHighFlowDays": 5,
+        "thresholdExceedances": {
+          "p90": {
+            "firstDateUtc": "2026-11-29",
+            "dayCount": 8,
+            "longestConsecutiveDays": 8
+          },
+          "p95": {
+            "firstDateUtc": "2026-11-29",
+            "dayCount": 5,
+            "longestConsecutiveDays": 5
+          },
+          "p99": {
+            "firstDateUtc": null,
+            "dayCount": 0,
+            "longestConsecutiveDays": 0
+          }
+        },
+        "summaryMessage": "Củng Sơn · đoạn sông mô hình có lưu lượng dự báo đạt đỉnh vào ngày 30/11/2026 (GMT). Lưu lượng dự báo đạt hoặc vượt P95 của lịch sử ô lưới GloFAS.",
+        "dataQualityStatus": "VALID"
+      },
+      "dataQuality": {
+        "status": "VALID",
+        "freshnessStatus": "PROVIDER_UPDATE_AVAILABLE",
+        "gridVerificationStatus": "VERIFIED",
+        "isStale": false,
+        "fallbackSnapshotFetchedAt": null,
+        "fallbackSource": null,
+        "providerRunRelation": "UNKNOWN",
+        "limitations": [
+          "MODEL_GRID_REFERENCE",
+          "MODEL_MINOR_VERSION_UNAVAILABLE",
+          "SERIES_ISSUE_TIME_UNAVAILABLE",
+          "RETRIEVAL_DAY_OFFSET_NOT_MODEL_LEAD",
+          "CONSOLIDATED_V4_PERCENTILE_SIGNAL",
+          "NO_VALIDATED_WATER_LEVEL_OR_OFFICIAL_ALERT",
+          "NO_INDEPENDENT_OPERATIONAL_SKILL_EVALUATION"
+        ]
+      }
+    },
+    {
+      "locationCode": "phu_lam",
+      "displayName": "Phú Lâm · ứng viên",
+      "locationStatus": "DRAFT",
+      "forecastStatus": "NOT_SUPPORTED",
+      "summary": null,
+      "dataQuality": null
+    }
+  ]
+}

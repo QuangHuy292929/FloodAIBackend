@@ -2,4 +2,5 @@
   <Project Path="FloodAI.Api/FloodAI.Api.csproj" />
   <Project Path="FloodAI.Business/FloodAI.Business.csproj" />
   <Project Path="FloodAI.DataAccess/FloodAI.DataAccess.csproj" />
+  <Project Path="FloodAI.Tests/FloodAI.Tests.csproj" />
 </Solution>

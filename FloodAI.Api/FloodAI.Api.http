@@ -125,3 +125,11 @@ Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
 
 GET https://localhost:7202/api/v1/me/followed-areas/posts?page=1&pageSize=20
 Authorization: Bearer REPLACE_WITH_ACCESS_TOKEN
+
+###
+
+GET https://localhost:7202/api/v1/flow-forecasts/nong_son
+
+###
+
+GET https://localhost:7202/api/v1/flow-forecasts/thanh_my

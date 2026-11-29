@@ -12,8 +12,9 @@ public sealed class CommunityAreasController(CommunityPostService posts) : Contr
     [HttpGet]
     public async Task<ActionResult<List<CommunityArea>>> GetAreas(
         [FromQuery, StringLength(100)] string? search, CancellationToken cancellationToken,
-        [FromQuery] bool hasWeatherLocation = false) =>
-        await posts.GetAreasAsync(search, hasWeatherLocation, cancellationToken);
+        [FromQuery] bool hasWeatherLocation = false, [FromQuery, StringLength(64)] string? parentCode = null,
+        [FromQuery, StringLength(32)] string? level = null) =>
+        await posts.GetAreasAsync(search, hasWeatherLocation, cancellationToken, parentCode, level);
 
     [HttpGet("{id:long}/posts")]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

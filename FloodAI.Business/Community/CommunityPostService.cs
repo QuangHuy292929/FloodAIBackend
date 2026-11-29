@@ -9,11 +9,14 @@ namespace FloodAI.Business.Community;
 public sealed class CommunityPostService(FloodAiDbContext dbContext)
 {
     public async Task<List<CommunityArea>> GetAreasAsync(
-        string? search, bool hasWeatherLocation, CancellationToken cancellationToken)
+        string? search, bool hasWeatherLocation, CancellationToken cancellationToken,
+        string? parentCode = null, string? level = null)
     {
         var areas = await dbContext.Areas.AsNoTracking()
             .Where(area => area.IsActive && (!hasWeatherLocation ||
-                (area.WeatherLatitude != null && area.WeatherLongitude != null)))
+                (area.WeatherLatitude != null && area.WeatherLongitude != null))
+                && (parentCode == null || (area.Parent != null && area.Parent.Code == parentCode))
+                && (level == null || area.Level == level))
             .OrderBy(area => area.Name).ThenBy(area => area.Id)
             .Select(area => new CommunityArea(area.Id, area.ParentId, area.Code, area.Name, area.Level,
                 area.WeatherLatitude, area.WeatherLongitude))

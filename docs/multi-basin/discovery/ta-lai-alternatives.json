@@ -1,0 +1,59 @@
+[
+  {
+    "grid": [
+      11.425,
+      107.375
+    ],
+    "returned": [
+      11.425003,
+      107.375
+    ],
+    "samples": 5844,
+    "positiveFraction": 0.9330937713894593,
+    "mean": 301.63985797399044,
+    "maximum": 2984.38,
+    "request": {
+      "url": "https://flood-api.open-meteo.com/v1/flood?latitude=11.425&longitude=107.375&cell_selection=nearest&daily=river_discharge&timezone=GMT&models=consolidated_v4&start_date=1997-01-01&end_date=2012-12-31",
+      "fetched_at": "2026-11-29T03:50:13+00:00",
+      "body_sha256": "d63b8454637405cca7edfd87fe467dd39c008ff222a193cc5a286b910850125d"
+    }
+  },
+  {
+    "grid": [
+      11.325,
+      107.375
+    ],
+    "returned": [
+      11.325005,
+      107.375
+    ],
+    "samples": 5844,
+    "positiveFraction": 0.8738877481177276,
+    "mean": 1.2440811088295687,
+    "maximum": 13.29,
+    "request": {
+      "url": "https://flood-api.open-meteo.com/v1/flood?latitude=11.325&longitude=107.375&cell_selection=nearest&daily=river_discharge&timezone=GMT&models=consolidated_v4&start_date=1997-01-01&end_date=2012-12-31",
+      "fetched_at": "2026-11-29T03:50:15+00:00",
+      "body_sha256": "07f00fd94b188097ecf341a48f5cb447ce41d42e02ddc072eda6676e476df448"
+    }
+  },
+  {
+    "grid": [
+      11.325,
+      107.325
+    ],
+    "returned": [
+      11.325005,
+      107.32501
+    ],
+    "samples": 5844,
+    "positiveFraction": 0.9272758384668036,
+    "mean": 310.0200136892539,
+    "maximum": 3068.02,
+    "request": {
+      "url": "https://flood-api.open-meteo.com/v1/flood?latitude=11.325&longitude=107.325&cell_selection=nearest&daily=river_discharge&timezone=GMT&models=consolidated_v4&start_date=1997-01-01&end_date=2012-12-31",
+      "fetched_at": "2026-11-29T03:50:17+00:00",
+      "body_sha256": "a936914a10dd4a2cc708ac305424ecebe2ff3f340b251ac4efc4fc29bddb1386"
+    }
+  }
+]

@@ -180,7 +180,7 @@ Mỗi bài có tối đa 5 ảnh JPEG, PNG hoặc WebP, mỗi ảnh tối đa 5 
 
 ### Kiểm duyệt và báo cáo
 
-Bình luận được công khai ngay khi gửi vào bài đã xuất bản. Giới hạn tần suất ghi cộng đồng vẫn áp dụng. Sửa bình luận đang công khai giữ nguyên khả năng hiển thị. Sửa bình luận bị ẩn hoặc từ chối đưa nó về `PENDING` để Admin xem lại. Trong hồ sơ riêng, tác giả có thể xem `moderationReason` khi nội dung bị ẩn hoặc từ chối.
+Người dùng đã đăng nhập có thể đăng bình luận và thấy bình luận xuất hiện ngay dưới bài công khai. Sửa bình luận đang công khai giữ nguyên trạng thái. Người dùng có thể báo cáo bình luận. Nếu Admin đã ẩn hoặc từ chối bình luận, bản sửa chuyển sang `PENDING` để được xem lại. Giới hạn tần suất ghi cộng đồng vẫn áp dụng. Trong hồ sơ riêng, tác giả có thể xem `moderationReason` khi nội dung bị ẩn hoặc từ chối.
 
 | Endpoint Admin | Chức năng |
 | --- | --- |
@@ -232,3 +232,7 @@ Khi cập nhật danh mục, gửi đầy đủ trường của đối tượng.
 Danh sách quan trắc và nhật ký nhận `page` và `pageSize`. Mỗi trang có tối đa 100 bản ghi. Chất lượng quan trắc gồm `SOURCE_UNVERIFIED`, `VALID`, `SUSPECT` và `INVALID`. Gửi `availableAt` theo ISO 8601 có múi giờ hoặc gửi `null` để xóa thời điểm. Giá trị và giờ gốc của nguồn được giữ nguyên. Dự báo lịch sử bỏ qua bản ghi `SUSPECT` và `INVALID` khi lấy đầu vào và thực đo để đối chiếu.
 
 Các thao tác bật hoặc tắt dùng JSON `{"isActive":false}` hoặc `{"isActive":true}`. Đăng ký lại giữ trạng thái của bộ mô hình và ngưỡng đã có. Q95 bằng 142 theo thang đo gốc trong manifest và giữ nguồn gốc để đối chiếu các đánh giá đã lưu.
+
+## Dự báo lưu lượng Vu Gia Thu Bồn
+
+GloFAS Direct cung cấp tám ngày dự báo cho Nông Sơn và Thành Mỹ qua GET /api/v1/flow-forecasts/{stationCode}. Xem hợp đồng API, cách chạy bộ nghiên cứu và hướng dẫn lưu snapshot trong [tài liệu GloFAS Direct](docs/flow-direct/README.md).

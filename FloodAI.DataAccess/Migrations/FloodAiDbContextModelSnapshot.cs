@@ -375,6 +375,32 @@ namespace FloodAI.DataAccess.Migrations
                     b.ToTable("forecast_models", (string)null);
                 });
 
+            modelBuilder.Entity("FloodAI.DataAccess.Entities.ForecastRegistryDocument", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("registry_key");
+
+                    b.Property<string>("Document")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("document");
+
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("forecast_registry_documents", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_forecast_registry_documents_key", "registry_key = 'public'");
+                        });
+                });
+
             modelBuilder.Entity("FloodAI.DataAccess.Entities.ForecastRun", b =>
                 {
                     b.Property<long>("Id")
@@ -911,6 +937,38 @@ namespace FloodAI.DataAccess.Migrations
                     b.ToTable("user_area_follows", (string)null);
                 });
 
+            modelBuilder.Entity("FloodAI.DataAccess.Entities.UserForecastFollow", b =>
+                {
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("TargetType")
+                        .HasMaxLength(17)
+                        .HasColumnType("character varying(17)")
+                        .HasColumnName("target_type");
+
+                    b.Property<string>("TargetCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("target_code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.HasKey("UserId", "TargetType", "TargetCode");
+
+                    b.ToTable("user_forecast_follows", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_user_forecast_follows_code", "target_code ~ '^[a-z0-9]+(_[a-z0-9]+)*$'");
+
+                            t.HasCheckConstraint("ck_user_forecast_follows_type", "target_type IN ('BASIN', 'FORECAST_LOCATION')");
+                        });
+                });
+
             modelBuilder.Entity("FloodAI.DataAccess.Entities.UserSession", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1276,6 +1334,15 @@ namespace FloodAI.DataAccess.Migrations
                     b.Navigation("Area");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FloodAI.DataAccess.Entities.UserForecastFollow", b =>
+                {
+                    b.HasOne("FloodAI.DataAccess.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FloodAI.DataAccess.Entities.UserSession", b =>

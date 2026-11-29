@@ -69,6 +69,10 @@ Gọi tiếp `GET /api/v1/weather/forecast?areaId=1` để lấy `hourly` cho bi
 
 Khi `isStale` là `true`, hiển thị dữ liệu cùng nhãn **Cập nhật lần cuối** và giờ từ `fetchedAt`. Khi nhận `503`, hiển thị thông báo thời tiết tạm thời không khả dụng và cho người dùng thử lại sau.
 
+## Hiển thị lưu lượng Vu Gia Thu Bồn
+
+Gọi GET /api/v1/flow-forecasts/{stationCode} với nong_son hoặc thanh_my. Hiển thị dischargeM3s theo m³/s, targetDateUtc như ngày GMT và fetchedAt theo giờ địa phương. Giữ nhãn tín hiệu theo phân vị, ví dụ HIGH_FLOW hiển thị “Dòng chảy cao so với lịch sử mô hình”. Khi gặp 503, hiển thị trạng thái tạm thiếu dự báo. Frontend mới dùng dailyForecasts, summary và dataQuality. Hiển thị giờ lấy cũ nếu isStale là true. [Hợp đồng DTO và giới hạn](flow-direct/forecast-v2.md)
+
 ## Thử luồng dự báo Văn Úc
 
 Dữ liệu demo trên Supabase có lưu vực Văn Úc `1`, khu vực Hải Phòng `1`, trạm Trung Trang `1` và Hòn Dấu `2`. Dùng danh mục API để lấy ID trong từng môi trường. Có thể lấy nhánh sông trước khi chọn trạm. Dùng `dataOrigin` để chú thích thực đo và ước tính, đọc `unitStatus` trước khi hiển thị đơn vị và tách chuỗi theo nguồn nếu quy ước giờ khác nhau.
@@ -106,8 +110,12 @@ Với giờ thử trên và bộ `backtest-2022-h2`, dự báo dự kiến lần
 
 - Đăng ký rồi đăng nhập. Lấy `user.role` để quyết định hiển thị các chức năng quản trị. API tự kiểm tra quyền cho mỗi request.
 - Tạo bài với khu vực Hải Phòng, kiểm tra trạng thái `PENDING` ở **Bài của tôi**, rồi dùng tài khoản ADMIN để duyệt.
-- Sau khi bài xuất bản, thử bình luận, gửi báo cáo và theo dõi khu vực. Xác nhận bình luận hiển thị ngay và bài xuất hiện trong **Bảng tin theo dõi**.
+- Sau khi bài xuất bản, thử bình luận, gửi báo cáo và theo dõi khu vực. Xác nhận bình luận mới xuất hiện ngay và bài xuất hiện trong **Bảng tin theo dõi**. Nếu Admin ẩn bình luận, khách không còn thấy bình luận đó.
 - Với màn hình Admin, tải hàng đợi báo cáo, gửi quyết định cùng lý do và mở lịch sử để kiểm tra người xử lý, thời điểm và lý do.
 - Khi thử quên mật khẩu, xác nhận SMTP đã được cấu hình. Luồng dùng mã đặt lại đã qua kiểm thử tích hợp. Gửi email qua SMTP thật còn cần kiểm tra.
 
 Các request mẫu định dạng HTTP có sẵn trong [FloodAI.Api.http](../FloodAI.Api/FloodAI.Api.http).
+
+## Chọn điểm dự báo đa lưu vực
+
+Dùng areaCode để tra /api/v1/areas/{areaCode}/hydrology, rồi đọc danh mục lưu vực và chọn điểm ACTIVE. Lưu yêu thích bằng mã điểm; ứng viên chưa kích hoạt có thể hiển thị trạng thái chưa hỗ trợ. [Luồng tích hợp đa lưu vực](multi-basin/README.md)

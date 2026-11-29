@@ -1,0 +1,545 @@
+{
+  "stationCode": "nong_son",
+  "stationName": "Nông Sơn",
+  "basinCode": "vu_gia_thu_bon",
+  "riverBranchCode": "thu_bon",
+  "source": "OPEN_METEO_GLOFAS",
+  "sourceProduct": "forecast_v4",
+  "sourceUrl": "https://open-meteo.com/en/docs/flood-api",
+  "modelVersion": "glofas_v4",
+  "dischargeUnit": "m3/s",
+  "dayBasis": "GMT_PROVIDER_DAILY_LABEL",
+  "grid": {
+    "id": "glofas_v4:15.725:108.025",
+    "latitude": 15.725,
+    "longitude": 108.025,
+    "upstreamAreaKm2": 3296.57666015625,
+    "verified": true
+  },
+  "flowRiskReference": {
+    "forecastModelVersion": "glofas_v4",
+    "historyProduct": "consolidated_v4",
+    "gridId": "glofas_v4:15.725:108.025",
+    "startDate": "1997-01-01",
+    "endDate": "2012-12-31",
+    "method": "EMPIRICAL_DAILY_QUANTILE_LINEAR",
+    "historySha256": "dbf30e88ca0d6683984fc4cfb4f2a0b58cbc74aca630a04b665168f1a33e05c3",
+    "p90M3s": 516.61,
+    "p95M3s": 875.6969999999989,
+    "p99M3s": 2217.9786999999865,
+    "baselinePeriodScope": "ALL_YEAR"
+  },
+  "fetchedAt": "2026-11-29T03:33:22.0677885+00:00",
+  "providerUpdate": {
+    "status": "UNAVAILABLE",
+    "modelInitializedAt": null,
+    "modelUpdateAvailableAt": null,
+    "modelDataModifiedAt": null
+  },
+  "snapshotId": "20261129T0333220677885Z-90c5d026e07f4b80bd4c471ed5bbab94",
+  "predictions": [
+    {
+      "targetDateUtc": "2026-11-29",
+      "daysFromRetrievalDateUtc": 0,
+      "dischargeM3s": 2843.46,
+      "flowSignal": "EXTREME_FLOW_SIGNAL",
+      "ensemble": {
+        "meanM3s": 2722.34,
+        "medianM3s": 2684.34,
+        "p25M3s": 2590.2,
+        "p75M3s": 2827.18,
+        "interquartileWidthM3s": 236.98000000000002
+      }
+    },
+    {
+      "targetDateUtc": "2026-11-30",
+      "daysFromRetrievalDateUtc": 1,
+      "dischargeM3s": 2889.68,
+      "flowSignal": "EXTREME_FLOW_SIGNAL",
+      "ensemble": {
+        "meanM3s": 2638.81,
+        "medianM3s": 2629.27,
+        "p25M3s": 2276.73,
+        "p75M3s": 2933.36,
+        "interquartileWidthM3s": 656.6300000000001
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-01",
+      "daysFromRetrievalDateUtc": 2,
+      "dischargeM3s": 1414.79,
+      "flowSignal": "HIGH_FLOW",
+      "ensemble": {
+        "meanM3s": 1609.61,
+        "medianM3s": 1431.19,
+        "p25M3s": 1190.27,
+        "p75M3s": 1863.26,
+        "interquartileWidthM3s": 672.99
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-02",
+      "daysFromRetrievalDateUtc": 3,
+      "dischargeM3s": 661.22,
+      "flowSignal": "ELEVATED_FLOW",
+      "ensemble": {
+        "meanM3s": 850.7,
+        "medianM3s": 736.9,
+        "p25M3s": 589.88,
+        "p75M3s": 947.44,
+        "interquartileWidthM3s": 357.56000000000006
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-03",
+      "daysFromRetrievalDateUtc": 4,
+      "dischargeM3s": 313.05,
+      "flowSignal": "BELOW_P90",
+      "ensemble": {
+        "meanM3s": 380.66,
+        "medianM3s": 357.1,
+        "p25M3s": 311.97,
+        "p75M3s": 435.52,
+        "interquartileWidthM3s": 123.54999999999995
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-04",
+      "daysFromRetrievalDateUtc": 5,
+      "dischargeM3s": 220.82,
+      "flowSignal": "BELOW_P90",
+      "ensemble": {
+        "meanM3s": 325.63,
+        "medianM3s": 273.16,
+        "p25M3s": 223.93,
+        "p75M3s": 374.48,
+        "interquartileWidthM3s": 150.55
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-05",
+      "daysFromRetrievalDateUtc": 6,
+      "dischargeM3s": 181.81,
+      "flowSignal": "BELOW_P90",
+      "ensemble": {
+        "meanM3s": 320.48,
+        "medianM3s": 272.53,
+        "p25M3s": 216.03,
+        "p75M3s": 381.38,
+        "interquartileWidthM3s": 165.35
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-06",
+      "daysFromRetrievalDateUtc": 7,
+      "dischargeM3s": 137.68,
+      "flowSignal": "BELOW_P90",
+      "ensemble": {
+        "meanM3s": 190.31,
+        "medianM3s": 171.19,
+        "p25M3s": 144.88,
+        "p75M3s": 226.25,
+        "interquartileWidthM3s": 81.37
+      }
+    }
+  ],
+  "limitations": [
+    "MODEL_GRID_REFERENCE",
+    "MODEL_MINOR_VERSION_UNAVAILABLE",
+    "SERIES_ISSUE_TIME_UNAVAILABLE",
+    "RETRIEVAL_DAY_OFFSET_NOT_MODEL_LEAD",
+    "CONSOLIDATED_V4_PERCENTILE_SIGNAL",
+    "NO_VALIDATED_WATER_LEVEL_OR_OFFICIAL_ALERT",
+    "NO_INDEPENDENT_OPERATIONAL_SKILL_EVALUATION"
+  ],
+  "sourceDetails": {
+    "provider": "OPEN_METEO",
+    "model": "GLOFAS"
+  },
+  "summary": {
+    "forecastPeriodStartUtc": "2026-11-29",
+    "forecastPeriodEndUtc": "2026-12-06",
+    "peakDateUtc": "2026-11-30",
+    "peakDischargeM3s": 2889.68,
+    "overallFlowSignal": "EXTREME_FLOW_SIGNAL",
+    "trend": "FALLING",
+    "firstHighFlowDateUtc": "2026-11-29",
+    "highFlowDayCount": 3,
+    "extremeFlowDayCount": 2,
+    "consecutiveHighFlowDays": 3,
+    "thresholdExceedances": {
+      "p90": {
+        "firstDateUtc": "2026-11-29",
+        "dayCount": 4,
+        "longestConsecutiveDays": 4
+      },
+      "p95": {
+        "firstDateUtc": "2026-11-29",
+        "dayCount": 3,
+        "longestConsecutiveDays": 3
+      },
+      "p99": {
+        "firstDateUtc": "2026-11-29",
+        "dayCount": 2,
+        "longestConsecutiveDays": 2
+      }
+    },
+    "summaryMessage": "Nông Sơn có lưu lượng dự báo đạt đỉnh vào ngày 30/11/2026 (GMT). Lưu lượng dự báo đạt hoặc vượt P99 của lịch sử ô lưới GloFAS. Chuỗi dự báo có xu hướng giảm sau đỉnh.",
+    "dataQualityStatus": "PARTIAL"
+  },
+  "dailyForecasts": [
+    {
+      "targetDateUtc": "2026-11-29",
+      "daysFromRetrievalDateUtc": 0,
+      "dischargeM3s": 2843.46,
+      "ensemble": {
+        "meanM3s": 2722.34,
+        "medianM3s": 2684.34,
+        "p25M3s": 2590.2,
+        "p75M3s": 2827.18,
+        "interquartileWidthM3s": 236.98000000000002
+      },
+      "flowSignal": "EXTREME_FLOW_SIGNAL",
+      "flowSignalLabel": "Lưu lượng rất cao so với lịch sử mô hình",
+      "historicalPercentileThresholds": {
+        "p90M3s": 516.61,
+        "p95M3s": 875.6969999999989,
+        "p99M3s": 2217.9786999999865
+      },
+      "exceededThreshold": "P99",
+      "dischargeToP95Ratio": 3.247082038650359,
+      "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+      "isOfficialWarning": false,
+      "changeFromPreviousDay": null,
+      "changeToNextDay": {
+        "adjacentDischargeM3s": 2889.68,
+        "changeM3s": 46.2199999999998,
+        "changePercent": 1.6254844450071322
+      },
+      "revision": {
+        "previousForecastFetchedAt": "2026-11-29T03:15:27.6048985+00:00",
+        "previousForecastDischargeM3s": 2843.46,
+        "currentForecastDischargeM3s": 2843.46,
+        "revisionM3s": 0,
+        "revisionPercent": 0,
+        "revisionDirection": "UNCHANGED",
+        "providerRunRelation": "UNKNOWN"
+      }
+    },
+    {
+      "targetDateUtc": "2026-11-30",
+      "daysFromRetrievalDateUtc": 1,
+      "dischargeM3s": 2889.68,
+      "ensemble": {
+        "meanM3s": 2638.81,
+        "medianM3s": 2629.27,
+        "p25M3s": 2276.73,
+        "p75M3s": 2933.36,
+        "interquartileWidthM3s": 656.6300000000001
+      },
+      "flowSignal": "EXTREME_FLOW_SIGNAL",
+      "flowSignalLabel": "Lưu lượng rất cao so với lịch sử mô hình",
+      "historicalPercentileThresholds": {
+        "p90M3s": 516.61,
+        "p95M3s": 875.6969999999989,
+        "p99M3s": 2217.9786999999865
+      },
+      "exceededThreshold": "P99",
+      "dischargeToP95Ratio": 3.2998628521052416,
+      "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+      "isOfficialWarning": false,
+      "changeFromPreviousDay": {
+        "adjacentDischargeM3s": 2843.46,
+        "changeM3s": 46.2199999999998,
+        "changePercent": 1.6254844450071322
+      },
+      "changeToNextDay": {
+        "adjacentDischargeM3s": 1414.79,
+        "changeM3s": -1474.8899999999999,
+        "changePercent": -51.03990753301404
+      },
+      "revision": {
+        "previousForecastFetchedAt": "2026-11-29T03:15:27.6048985+00:00",
+        "previousForecastDischargeM3s": 2889.68,
+        "currentForecastDischargeM3s": 2889.68,
+        "revisionM3s": 0,
+        "revisionPercent": 0,
+        "revisionDirection": "UNCHANGED",
+        "providerRunRelation": "UNKNOWN"
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-01",
+      "daysFromRetrievalDateUtc": 2,
+      "dischargeM3s": 1414.79,
+      "ensemble": {
+        "meanM3s": 1609.61,
+        "medianM3s": 1431.19,
+        "p25M3s": 1190.27,
+        "p75M3s": 1863.26,
+        "interquartileWidthM3s": 672.99
+      },
+      "flowSignal": "HIGH_FLOW",
+      "flowSignalLabel": "Lưu lượng cao so với lịch sử mô hình",
+      "historicalPercentileThresholds": {
+        "p90M3s": 516.61,
+        "p95M3s": 875.6969999999989,
+        "p99M3s": 2217.9786999999865
+      },
+      "exceededThreshold": "P95",
+      "dischargeToP95Ratio": 1.6156159036744466,
+      "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+      "isOfficialWarning": false,
+      "changeFromPreviousDay": {
+        "adjacentDischargeM3s": 2889.68,
+        "changeM3s": -1474.8899999999999,
+        "changePercent": -51.03990753301404
+      },
+      "changeToNextDay": {
+        "adjacentDischargeM3s": 661.22,
+        "changeM3s": -753.5699999999999,
+        "changePercent": -53.26373525399529
+      },
+      "revision": {
+        "previousForecastFetchedAt": "2026-11-29T03:15:27.6048985+00:00",
+        "previousForecastDischargeM3s": 1414.79,
+        "currentForecastDischargeM3s": 1414.79,
+        "revisionM3s": 0,
+        "revisionPercent": 0,
+        "revisionDirection": "UNCHANGED",
+        "providerRunRelation": "UNKNOWN"
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-02",
+      "daysFromRetrievalDateUtc": 3,
+      "dischargeM3s": 661.22,
+      "ensemble": {
+        "meanM3s": 850.7,
+        "medianM3s": 736.9,
+        "p25M3s": 589.88,
+        "p75M3s": 947.44,
+        "interquartileWidthM3s": 357.56000000000006
+      },
+      "flowSignal": "ELEVATED_FLOW",
+      "flowSignalLabel": "Lưu lượng cao hơn thông thường so với lịch sử mô hình",
+      "historicalPercentileThresholds": {
+        "p90M3s": 516.61,
+        "p95M3s": 875.6969999999989,
+        "p99M3s": 2217.9786999999865
+      },
+      "exceededThreshold": "P90",
+      "dischargeToP95Ratio": 0.7550785260198458,
+      "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+      "isOfficialWarning": false,
+      "changeFromPreviousDay": {
+        "adjacentDischargeM3s": 1414.79,
+        "changeM3s": -753.5699999999999,
+        "changePercent": -53.26373525399529
+      },
+      "changeToNextDay": {
+        "adjacentDischargeM3s": 313.05,
+        "changeM3s": -348.17,
+        "changePercent": -52.655697044856474
+      },
+      "revision": {
+        "previousForecastFetchedAt": "2026-11-29T03:15:27.6048985+00:00",
+        "previousForecastDischargeM3s": 661.22,
+        "currentForecastDischargeM3s": 661.22,
+        "revisionM3s": 0,
+        "revisionPercent": 0,
+        "revisionDirection": "UNCHANGED",
+        "providerRunRelation": "UNKNOWN"
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-03",
+      "daysFromRetrievalDateUtc": 4,
+      "dischargeM3s": 313.05,
+      "ensemble": {
+        "meanM3s": 380.66,
+        "medianM3s": 357.1,
+        "p25M3s": 311.97,
+        "p75M3s": 435.52,
+        "interquartileWidthM3s": 123.54999999999995
+      },
+      "flowSignal": "NORMAL_FLOW",
+      "flowSignalLabel": "Lưu lượng dưới P90 của lịch sử mô hình",
+      "historicalPercentileThresholds": {
+        "p90M3s": 516.61,
+        "p95M3s": 875.6969999999989,
+        "p99M3s": 2217.9786999999865
+      },
+      "exceededThreshold": null,
+      "dischargeToP95Ratio": 0.357486664908068,
+      "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+      "isOfficialWarning": false,
+      "changeFromPreviousDay": {
+        "adjacentDischargeM3s": 661.22,
+        "changeM3s": -348.17,
+        "changePercent": -52.655697044856474
+      },
+      "changeToNextDay": {
+        "adjacentDischargeM3s": 220.82,
+        "changeM3s": -92.23000000000002,
+        "changePercent": -29.46174732470852
+      },
+      "revision": {
+        "previousForecastFetchedAt": "2026-11-29T03:15:27.6048985+00:00",
+        "previousForecastDischargeM3s": 313.05,
+        "currentForecastDischargeM3s": 313.05,
+        "revisionM3s": 0,
+        "revisionPercent": 0,
+        "revisionDirection": "UNCHANGED",
+        "providerRunRelation": "UNKNOWN"
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-04",
+      "daysFromRetrievalDateUtc": 5,
+      "dischargeM3s": 220.82,
+      "ensemble": {
+        "meanM3s": 325.63,
+        "medianM3s": 273.16,
+        "p25M3s": 223.93,
+        "p75M3s": 374.48,
+        "interquartileWidthM3s": 150.55
+      },
+      "flowSignal": "NORMAL_FLOW",
+      "flowSignalLabel": "Lưu lượng dưới P90 của lịch sử mô hình",
+      "historicalPercentileThresholds": {
+        "p90M3s": 516.61,
+        "p95M3s": 875.6969999999989,
+        "p99M3s": 2217.9786999999865
+      },
+      "exceededThreshold": null,
+      "dischargeToP95Ratio": 0.2521648469733256,
+      "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+      "isOfficialWarning": false,
+      "changeFromPreviousDay": {
+        "adjacentDischargeM3s": 313.05,
+        "changeM3s": -92.23000000000002,
+        "changePercent": -29.46174732470852
+      },
+      "changeToNextDay": {
+        "adjacentDischargeM3s": 181.81,
+        "changeM3s": -39.00999999999999,
+        "changePercent": -17.665972285119096
+      },
+      "revision": {
+        "previousForecastFetchedAt": "2026-11-29T03:15:27.6048985+00:00",
+        "previousForecastDischargeM3s": 220.82,
+        "currentForecastDischargeM3s": 220.82,
+        "revisionM3s": 0,
+        "revisionPercent": 0,
+        "revisionDirection": "UNCHANGED",
+        "providerRunRelation": "UNKNOWN"
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-05",
+      "daysFromRetrievalDateUtc": 6,
+      "dischargeM3s": 181.81,
+      "ensemble": {
+        "meanM3s": 320.48,
+        "medianM3s": 272.53,
+        "p25M3s": 216.03,
+        "p75M3s": 381.38,
+        "interquartileWidthM3s": 165.35
+      },
+      "flowSignal": "NORMAL_FLOW",
+      "flowSignalLabel": "Lưu lượng dưới P90 của lịch sử mô hình",
+      "historicalPercentileThresholds": {
+        "p90M3s": 516.61,
+        "p95M3s": 875.6969999999989,
+        "p99M3s": 2217.9786999999865
+      },
+      "exceededThreshold": null,
+      "dischargeToP95Ratio": 0.20761747499420488,
+      "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+      "isOfficialWarning": false,
+      "changeFromPreviousDay": {
+        "adjacentDischargeM3s": 220.82,
+        "changeM3s": -39.00999999999999,
+        "changePercent": -17.665972285119096
+      },
+      "changeToNextDay": {
+        "adjacentDischargeM3s": 137.68,
+        "changeM3s": -44.129999999999995,
+        "changePercent": -24.272592266651998
+      },
+      "revision": {
+        "previousForecastFetchedAt": "2026-11-29T03:15:27.6048985+00:00",
+        "previousForecastDischargeM3s": 181.81,
+        "currentForecastDischargeM3s": 181.81,
+        "revisionM3s": 0,
+        "revisionPercent": 0,
+        "revisionDirection": "UNCHANGED",
+        "providerRunRelation": "UNKNOWN"
+      }
+    },
+    {
+      "targetDateUtc": "2026-12-06",
+      "daysFromRetrievalDateUtc": 7,
+      "dischargeM3s": 137.68,
+      "ensemble": {
+        "meanM3s": 190.31,
+        "medianM3s": 171.19,
+        "p25M3s": 144.88,
+        "p75M3s": 226.25,
+        "interquartileWidthM3s": 81.37
+      },
+      "flowSignal": "NORMAL_FLOW",
+      "flowSignalLabel": "Lưu lượng dưới P90 của lịch sử mô hình",
+      "historicalPercentileThresholds": {
+        "p90M3s": 516.61,
+        "p95M3s": 875.6969999999989,
+        "p99M3s": 2217.9786999999865
+      },
+      "exceededThreshold": null,
+      "dischargeToP95Ratio": 0.15722333181454337,
+      "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+      "isOfficialWarning": false,
+      "changeFromPreviousDay": {
+        "adjacentDischargeM3s": 181.81,
+        "changeM3s": -44.129999999999995,
+        "changePercent": -24.272592266651998
+      },
+      "changeToNextDay": null,
+      "revision": {
+        "previousForecastFetchedAt": "2026-11-29T03:15:27.6048985+00:00",
+        "previousForecastDischargeM3s": 137.68,
+        "currentForecastDischargeM3s": 137.68,
+        "revisionM3s": 0,
+        "revisionPercent": 0,
+        "revisionDirection": "UNCHANGED",
+        "providerRunRelation": "UNKNOWN"
+      }
+    }
+  ],
+  "dataQuality": {
+    "status": "PARTIAL",
+    "freshnessStatus": "UNKNOWN",
+    "gridVerificationStatus": "VERIFIED",
+    "isStale": false,
+    "fallbackSnapshotFetchedAt": null,
+    "fallbackSource": null,
+    "providerRunRelation": "UNKNOWN",
+    "limitations": [
+      "MODEL_GRID_REFERENCE",
+      "MODEL_MINOR_VERSION_UNAVAILABLE",
+      "SERIES_ISSUE_TIME_UNAVAILABLE",
+      "RETRIEVAL_DAY_OFFSET_NOT_MODEL_LEAD",
+      "CONSOLIDATED_V4_PERCENTILE_SIGNAL",
+      "NO_VALIDATED_WATER_LEVEL_OR_OFFICIAL_ALERT",
+      "NO_INDEPENDENT_OPERATIONAL_SKILL_EVALUATION",
+      "PROVIDER_METADATA_UNVERIFIED"
+    ]
+  },
+  "isOfficialFloodWarning": false,
+  "forecastMode": "DIRECT",
+  "dataOrigin": "MODEL_FORECAST",
+  "issuedAt": null,
+  "waterLevelM": null,
+  "officialAlertLevel": null
+}

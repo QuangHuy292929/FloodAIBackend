@@ -91,6 +91,10 @@ Phản hồi `200` của cả hai API luôn có `isStale`. Giá trị `false` g�
 
 Dự báo chỉ dùng bản cache khớp với ngày hiện tại ở Việt Nam. Khi tọa độ khu vực đổi, backend dùng tọa độ mới để tra cache. Nếu trả `503`, hiển thị trạng thái tạm thời không lấy được thời tiết và cho phép người dùng thử lại sau. Backend chờ theo `Weather:Cache:RetryAfterFailure` giữa các lần thử lại cho cùng mục cache.
 
+## Dự báo lưu lượng Vu Gia Thu Bồn
+
+Gọi GET /api/v1/flow-forecasts/nong_son hoặc GET /api/v1/flow-forecasts/thanh_my để lấy 8 ngày lưu lượng GloFAS v4. API công khai nhận mã điểm cố định, trả m³/s, ngày GMT, tín hiệu phân vị, giờ tải và mã snapshot. Trường officialAlertLevel có giá trị null. Mã 404 chỉ mã điểm không hỗ trợ. Mã 503 thể hiện dữ liệu hoặc lưu trữ tạm thời không khả dụng. [Hợp đồng và ví dụ thực tế](flow-direct/README.md)
+
 ## Danh mục, quan trắc và dự báo
 
 Tất cả endpoint trong mục này công khai.
@@ -181,7 +185,7 @@ Authorization: Bearer <accessToken>
 - `GET /api/v1/areas?search=hai%20phong&hasWeatherLocation=true` tìm khu vực có tọa độ Weather. `search` tìm theo tên hoặc mã, tối đa 100 ký tự, hỗ trợ có dấu hoặc không dấu. Với danh sách khu vực cộng đồng, bỏ bộ lọc tọa độ. `weatherLatitude` và `weatherLongitude` cùng là `null` khi chưa cấu hình.
 - `postType` và bộ lọc `type` nhận `FLOOD_REPORT, WEATHER_UPDATE, DISCUSSION, OTHER`. Tiêu đề tối đa 160 ký tự, nội dung bài 5.000, bình luận 2.000, lý do báo cáo 1.000.
 - `observedAt` và `from/to` của **cộng đồng** dùng ISO có offset, ví dụ `2022-10-15T12:00:00+07:00`. Khi đưa offset vào query string, dùng `URLSearchParams` để mã hóa dấu `+`. Bộ lọc bảng tin chạy trên `publishedAt`, bao gồm `from` và loại trừ `to`.
-- Bài mới hoặc sửa có trạng thái `PENDING`. Danh sách công khai chỉ thấy nội dung `APPROVED` đã xuất bản. Tác giả đọc trạng thái, `moderationReason` và `rejectionReason` qua `/me`. Bình luận thông thường hiển thị ngay và sửa bình luận đang công khai vẫn hiển thị. Sửa bình luận `HIDDEN` hoặc `REJECTED` chuyển về `PENDING`.
+- Bài mới hoặc sửa có trạng thái `PENDING`. Danh sách công khai chỉ thấy nội dung `APPROVED` đã xuất bản. Tác giả đọc trạng thái, `moderationReason` và `rejectionReason` qua `/me`. Bình luận mới hiển thị ngay dưới bài công khai. Sửa bình luận `APPROVED` giữ nguyên trạng thái. Bản sửa bình luận `HIDDEN` hoặc `REJECTED` chuyển sang `PENDING` để Admin xem lại.
 - Đối tượng bài gồm `id, areaId, stationId, author, title, content, postType, observedAt, moderationStatus, publishedAt, moderationReason, rejectionReason, media`. Bình luận gồm `id, postId, author, content, moderationStatus, createdAt, publishedAt, moderationReason, rejectionReason`. `author` gồm `id, displayName`.
 - Tối đa 5 ảnh mỗi bài, 5 MiB mỗi ảnh, định dạng JPEG, PNG hoặc WebP. Dùng `FormData` và để trình duyệt đặt header multipart. Với ảnh cần Bearer token, dùng `fetch` lấy blob để hiển thị.
 

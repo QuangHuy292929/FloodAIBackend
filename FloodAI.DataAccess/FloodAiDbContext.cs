@@ -28,6 +28,8 @@ public sealed class FloodAiDbContext(DbContextOptions<FloodAiDbContext> options)
     public DbSet<ContentReport> ContentReports => Set<ContentReport>();
     public DbSet<UserAreaFollow> UserAreaFollows => Set<UserAreaFollow>();
     public DbSet<UserStationFollow> UserStationFollows => Set<UserStationFollow>();
+    public DbSet<UserForecastFollow> UserForecastFollows => Set<UserForecastFollow>();
+    public DbSet<ForecastRegistryDocument> ForecastRegistryDocuments => Set<ForecastRegistryDocument>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,0 +1,560 @@
+{
+  "formatVersion": 1,
+  "forecast": {
+    "stationCode": "thanh_my",
+    "stationName": "Th\u00E0nh M\u1EF9",
+    "basinCode": "vu_gia_thu_bon",
+    "riverBranchCode": "vu_gia",
+    "source": "OPEN_METEO_GLOFAS",
+    "sourceProduct": "forecast_v4",
+    "sourceUrl": "https://open-meteo.com/en/docs/flood-api",
+    "modelVersion": "glofas_v4",
+    "dischargeUnit": "m3/s",
+    "dayBasis": "GMT_PROVIDER_DAILY_LABEL",
+    "grid": {
+      "id": "glofas_v4:15.725:107.775",
+      "latitude": 15.725,
+      "longitude": 107.775,
+      "upstreamAreaKm2": 1960.136962890625,
+      "verified": true
+    },
+    "flowRiskReference": {
+      "forecastModelVersion": "glofas_v4",
+      "historyProduct": "consolidated_v4",
+      "gridId": "glofas_v4:15.725:107.775",
+      "startDate": "1997-01-01",
+      "endDate": "2012-12-31",
+      "method": "EMPIRICAL_DAILY_QUANTILE_LINEAR",
+      "historySha256": "dbf30e88ca0d6683984fc4cfb4f2a0b58cbc74aca630a04b665168f1a33e05c3",
+      "p90M3s": 206.34599999999992,
+      "p95M3s": 337.84,
+      "p99M3s": 880.3341999999989,
+      "baselinePeriodScope": "ALL_YEAR"
+    },
+    "fetchedAt": "2026-11-29T03:33:24.9964126+00:00",
+    "providerUpdate": {
+      "status": "MODEL_LEVEL_METADATA",
+      "modelInitializedAt": "2026-11-28T00:00:00+00:00",
+      "modelUpdateAvailableAt": "2026-11-28T12:47:05+00:00",
+      "modelDataModifiedAt": "2026-11-28T12:47:05+00:00"
+    },
+    "snapshotId": "20261129T0333249964126Z-84ad3b8c892741b8b735ca75d27296f9",
+    "predictions": [
+      {
+        "targetDateUtc": "2026-11-29",
+        "daysFromRetrievalDateUtc": 0,
+        "dischargeM3s": 936.56,
+        "flowSignal": "EXTREME_FLOW_SIGNAL",
+        "ensemble": {
+          "meanM3s": 937.97,
+          "medianM3s": 923.7,
+          "p25M3s": 892.31,
+          "p75M3s": 975.11,
+          "interquartileWidthM3s": 82.80000000000007
+        }
+      },
+      {
+        "targetDateUtc": "2026-11-30",
+        "daysFromRetrievalDateUtc": 1,
+        "dischargeM3s": 846.23,
+        "flowSignal": "HIGH_FLOW",
+        "ensemble": {
+          "meanM3s": 887.94,
+          "medianM3s": 846.23,
+          "p25M3s": 733.52,
+          "p75M3s": 1051.24,
+          "interquartileWidthM3s": 317.72
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-01",
+        "daysFromRetrievalDateUtc": 2,
+        "dischargeM3s": 426.56,
+        "flowSignal": "HIGH_FLOW",
+        "ensemble": {
+          "meanM3s": 587.88,
+          "medianM3s": 514.23,
+          "p25M3s": 399.87,
+          "p75M3s": 684.26,
+          "interquartileWidthM3s": 284.39
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-02",
+        "daysFromRetrievalDateUtc": 3,
+        "dischargeM3s": 206.97,
+        "flowSignal": "ELEVATED_FLOW",
+        "ensemble": {
+          "meanM3s": 347.23,
+          "medianM3s": 271.27,
+          "p25M3s": 207.21,
+          "p75M3s": 456.23,
+          "interquartileWidthM3s": 249.02
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-03",
+        "daysFromRetrievalDateUtc": 4,
+        "dischargeM3s": 108.65,
+        "flowSignal": "BELOW_P90",
+        "ensemble": {
+          "meanM3s": 156.72,
+          "medianM3s": 143.21,
+          "p25M3s": 116.56,
+          "p75M3s": 195.12,
+          "interquartileWidthM3s": 78.56
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-04",
+        "daysFromRetrievalDateUtc": 5,
+        "dischargeM3s": 100.86,
+        "flowSignal": "BELOW_P90",
+        "ensemble": {
+          "meanM3s": 149.58,
+          "medianM3s": 123.17,
+          "p25M3s": 95.94,
+          "p75M3s": 162.31,
+          "interquartileWidthM3s": 66.37
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-05",
+        "daysFromRetrievalDateUtc": 6,
+        "dischargeM3s": 89.99,
+        "flowSignal": "BELOW_P90",
+        "ensemble": {
+          "meanM3s": 144.76,
+          "medianM3s": 124.31,
+          "p25M3s": 97.29,
+          "p75M3s": 183.75,
+          "interquartileWidthM3s": 86.46
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-06",
+        "daysFromRetrievalDateUtc": 7,
+        "dischargeM3s": 61.23,
+        "flowSignal": "BELOW_P90",
+        "ensemble": {
+          "meanM3s": 81.98,
+          "medianM3s": 75.91,
+          "p25M3s": 64.02,
+          "p75M3s": 92.56,
+          "interquartileWidthM3s": 28.540000000000006
+        }
+      }
+    ],
+    "limitations": [
+      "MODEL_GRID_REFERENCE",
+      "MODEL_MINOR_VERSION_UNAVAILABLE",
+      "SERIES_ISSUE_TIME_UNAVAILABLE",
+      "RETRIEVAL_DAY_OFFSET_NOT_MODEL_LEAD",
+      "CONSOLIDATED_V4_PERCENTILE_SIGNAL",
+      "NO_VALIDATED_WATER_LEVEL_OR_OFFICIAL_ALERT",
+      "NO_INDEPENDENT_OPERATIONAL_SKILL_EVALUATION"
+    ],
+    "sourceDetails": {
+      "provider": "OPEN_METEO",
+      "model": "GLOFAS"
+    },
+    "summary": {
+      "forecastPeriodStartUtc": "2026-11-29",
+      "forecastPeriodEndUtc": "2026-12-06",
+      "peakDateUtc": "2026-11-29",
+      "peakDischargeM3s": 936.56,
+      "overallFlowSignal": "EXTREME_FLOW_SIGNAL",
+      "trend": "FALLING",
+      "firstHighFlowDateUtc": "2026-11-29",
+      "highFlowDayCount": 3,
+      "extremeFlowDayCount": 1,
+      "consecutiveHighFlowDays": 3,
+      "thresholdExceedances": {
+        "p90": {
+          "firstDateUtc": "2026-11-29",
+          "dayCount": 4,
+          "longestConsecutiveDays": 4
+        },
+        "p95": {
+          "firstDateUtc": "2026-11-29",
+          "dayCount": 3,
+          "longestConsecutiveDays": 3
+        },
+        "p99": {
+          "firstDateUtc": "2026-11-29",
+          "dayCount": 1,
+          "longestConsecutiveDays": 1
+        }
+      },
+      "summaryMessage": "Th\u00E0nh M\u1EF9 c\u00F3 l\u01B0u l\u01B0\u1EE3ng d\u1EF1 b\u00E1o \u0111\u1EA1t \u0111\u1EC9nh v\u00E0o ng\u00E0y 29/11/2026 (GMT). L\u01B0u l\u01B0\u1EE3ng d\u1EF1 b\u00E1o \u0111\u1EA1t ho\u1EB7c v\u01B0\u1EE3t P99 c\u1EE7a l\u1ECBch s\u1EED \u00F4 l\u01B0\u1EDBi GloFAS. Chu\u1ED7i d\u1EF1 b\u00E1o c\u00F3 xu h\u01B0\u1EDBng gi\u1EA3m sau \u0111\u1EC9nh.",
+      "dataQualityStatus": "VALID"
+    },
+    "dailyForecasts": [
+      {
+        "targetDateUtc": "2026-11-29",
+        "daysFromRetrievalDateUtc": 0,
+        "dischargeM3s": 936.56,
+        "ensemble": {
+          "meanM3s": 937.97,
+          "medianM3s": 923.7,
+          "p25M3s": 892.31,
+          "p75M3s": 975.11,
+          "interquartileWidthM3s": 82.80000000000007
+        },
+        "flowSignal": "EXTREME_FLOW_SIGNAL",
+        "flowSignalLabel": "L\u01B0u l\u01B0\u1EE3ng r\u1EA5t cao so v\u1EDBi l\u1ECBch s\u1EED m\u00F4 h\u00ECnh",
+        "historicalPercentileThresholds": {
+          "p90M3s": 206.34599999999992,
+          "p95M3s": 337.84,
+          "p99M3s": 880.3341999999989
+        },
+        "exceededThreshold": "P99",
+        "dischargeToP95Ratio": 2.7721998579209095,
+        "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+        "isOfficialWarning": false,
+        "changeFromPreviousDay": null,
+        "changeToNextDay": {
+          "adjacentDischargeM3s": 846.23,
+          "changeM3s": -90.32999999999993,
+          "changePercent": -9.644870590245146
+        },
+        "revision": {
+          "previousForecastFetchedAt": "2026-11-29T03:15:28.446397+00:00",
+          "previousForecastDischargeM3s": 936.56,
+          "currentForecastDischargeM3s": 936.56,
+          "revisionM3s": 0,
+          "revisionPercent": 0,
+          "revisionDirection": "UNCHANGED",
+          "providerRunRelation": "SAME_PROVIDER_RUN_METADATA"
+        }
+      },
+      {
+        "targetDateUtc": "2026-11-30",
+        "daysFromRetrievalDateUtc": 1,
+        "dischargeM3s": 846.23,
+        "ensemble": {
+          "meanM3s": 887.94,
+          "medianM3s": 846.23,
+          "p25M3s": 733.52,
+          "p75M3s": 1051.24,
+          "interquartileWidthM3s": 317.72
+        },
+        "flowSignal": "HIGH_FLOW",
+        "flowSignalLabel": "L\u01B0u l\u01B0\u1EE3ng cao so v\u1EDBi l\u1ECBch s\u1EED m\u00F4 h\u00ECnh",
+        "historicalPercentileThresholds": {
+          "p90M3s": 206.34599999999992,
+          "p95M3s": 337.84,
+          "p99M3s": 880.3341999999989
+        },
+        "exceededThreshold": "P95",
+        "dischargeToP95Ratio": 2.504824769121478,
+        "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+        "isOfficialWarning": false,
+        "changeFromPreviousDay": {
+          "adjacentDischargeM3s": 936.56,
+          "changeM3s": -90.32999999999993,
+          "changePercent": -9.644870590245146
+        },
+        "changeToNextDay": {
+          "adjacentDischargeM3s": 426.56,
+          "changeM3s": -419.67,
+          "changePercent": -49.592900275338856
+        },
+        "revision": {
+          "previousForecastFetchedAt": "2026-11-29T03:15:28.446397+00:00",
+          "previousForecastDischargeM3s": 846.23,
+          "currentForecastDischargeM3s": 846.23,
+          "revisionM3s": 0,
+          "revisionPercent": 0,
+          "revisionDirection": "UNCHANGED",
+          "providerRunRelation": "SAME_PROVIDER_RUN_METADATA"
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-01",
+        "daysFromRetrievalDateUtc": 2,
+        "dischargeM3s": 426.56,
+        "ensemble": {
+          "meanM3s": 587.88,
+          "medianM3s": 514.23,
+          "p25M3s": 399.87,
+          "p75M3s": 684.26,
+          "interquartileWidthM3s": 284.39
+        },
+        "flowSignal": "HIGH_FLOW",
+        "flowSignalLabel": "L\u01B0u l\u01B0\u1EE3ng cao so v\u1EDBi l\u1ECBch s\u1EED m\u00F4 h\u00ECnh",
+        "historicalPercentileThresholds": {
+          "p90M3s": 206.34599999999992,
+          "p95M3s": 337.84,
+          "p99M3s": 880.3341999999989
+        },
+        "exceededThreshold": "P95",
+        "dischargeToP95Ratio": 1.2626095192990765,
+        "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+        "isOfficialWarning": false,
+        "changeFromPreviousDay": {
+          "adjacentDischargeM3s": 846.23,
+          "changeM3s": -419.67,
+          "changePercent": -49.592900275338856
+        },
+        "changeToNextDay": {
+          "adjacentDischargeM3s": 206.97,
+          "changeM3s": -219.59,
+          "changePercent": -51.47927606901725
+        },
+        "revision": {
+          "previousForecastFetchedAt": "2026-11-29T03:15:28.446397+00:00",
+          "previousForecastDischargeM3s": 426.56,
+          "currentForecastDischargeM3s": 426.56,
+          "revisionM3s": 0,
+          "revisionPercent": 0,
+          "revisionDirection": "UNCHANGED",
+          "providerRunRelation": "SAME_PROVIDER_RUN_METADATA"
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-02",
+        "daysFromRetrievalDateUtc": 3,
+        "dischargeM3s": 206.97,
+        "ensemble": {
+          "meanM3s": 347.23,
+          "medianM3s": 271.27,
+          "p25M3s": 207.21,
+          "p75M3s": 456.23,
+          "interquartileWidthM3s": 249.02
+        },
+        "flowSignal": "ELEVATED_FLOW",
+        "flowSignalLabel": "L\u01B0u l\u01B0\u1EE3ng cao h\u01A1n th\u00F4ng th\u01B0\u1EDDng so v\u1EDBi l\u1ECBch s\u1EED m\u00F4 h\u00ECnh",
+        "historicalPercentileThresholds": {
+          "p90M3s": 206.34599999999992,
+          "p95M3s": 337.84,
+          "p99M3s": 880.3341999999989
+        },
+        "exceededThreshold": "P90",
+        "dischargeToP95Ratio": 0.6126272791854133,
+        "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+        "isOfficialWarning": false,
+        "changeFromPreviousDay": {
+          "adjacentDischargeM3s": 426.56,
+          "changeM3s": -219.59,
+          "changePercent": -51.47927606901725
+        },
+        "changeToNextDay": {
+          "adjacentDischargeM3s": 108.65,
+          "changeM3s": -98.32,
+          "changePercent": -47.50446924675074
+        },
+        "revision": {
+          "previousForecastFetchedAt": "2026-11-29T03:15:28.446397+00:00",
+          "previousForecastDischargeM3s": 206.97,
+          "currentForecastDischargeM3s": 206.97,
+          "revisionM3s": 0,
+          "revisionPercent": 0,
+          "revisionDirection": "UNCHANGED",
+          "providerRunRelation": "SAME_PROVIDER_RUN_METADATA"
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-03",
+        "daysFromRetrievalDateUtc": 4,
+        "dischargeM3s": 108.65,
+        "ensemble": {
+          "meanM3s": 156.72,
+          "medianM3s": 143.21,
+          "p25M3s": 116.56,
+          "p75M3s": 195.12,
+          "interquartileWidthM3s": 78.56
+        },
+        "flowSignal": "NORMAL_FLOW",
+        "flowSignalLabel": "L\u01B0u l\u01B0\u1EE3ng d\u01B0\u1EDBi P90 c\u1EE7a l\u1ECBch s\u1EED m\u00F4 h\u00ECnh",
+        "historicalPercentileThresholds": {
+          "p90M3s": 206.34599999999992,
+          "p95M3s": 337.84,
+          "p99M3s": 880.3341999999989
+        },
+        "exceededThreshold": null,
+        "dischargeToP95Ratio": 0.32160194174757284,
+        "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+        "isOfficialWarning": false,
+        "changeFromPreviousDay": {
+          "adjacentDischargeM3s": 206.97,
+          "changeM3s": -98.32,
+          "changePercent": -47.50446924675074
+        },
+        "changeToNextDay": {
+          "adjacentDischargeM3s": 100.86,
+          "changeM3s": -7.790000000000006,
+          "changePercent": -7.1698113207547225
+        },
+        "revision": {
+          "previousForecastFetchedAt": "2026-11-29T03:15:28.446397+00:00",
+          "previousForecastDischargeM3s": 108.65,
+          "currentForecastDischargeM3s": 108.65,
+          "revisionM3s": 0,
+          "revisionPercent": 0,
+          "revisionDirection": "UNCHANGED",
+          "providerRunRelation": "SAME_PROVIDER_RUN_METADATA"
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-04",
+        "daysFromRetrievalDateUtc": 5,
+        "dischargeM3s": 100.86,
+        "ensemble": {
+          "meanM3s": 149.58,
+          "medianM3s": 123.17,
+          "p25M3s": 95.94,
+          "p75M3s": 162.31,
+          "interquartileWidthM3s": 66.37
+        },
+        "flowSignal": "NORMAL_FLOW",
+        "flowSignalLabel": "L\u01B0u l\u01B0\u1EE3ng d\u01B0\u1EDBi P90 c\u1EE7a l\u1ECBch s\u1EED m\u00F4 h\u00ECnh",
+        "historicalPercentileThresholds": {
+          "p90M3s": 206.34599999999992,
+          "p95M3s": 337.84,
+          "p99M3s": 880.3341999999989
+        },
+        "exceededThreshold": null,
+        "dischargeToP95Ratio": 0.2985436893203884,
+        "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+        "isOfficialWarning": false,
+        "changeFromPreviousDay": {
+          "adjacentDischargeM3s": 108.65,
+          "changeM3s": -7.790000000000006,
+          "changePercent": -7.1698113207547225
+        },
+        "changeToNextDay": {
+          "adjacentDischargeM3s": 89.99,
+          "changeM3s": -10.870000000000005,
+          "changePercent": -10.777315090224079
+        },
+        "revision": {
+          "previousForecastFetchedAt": "2026-11-29T03:15:28.446397+00:00",
+          "previousForecastDischargeM3s": 100.86,
+          "currentForecastDischargeM3s": 100.86,
+          "revisionM3s": 0,
+          "revisionPercent": 0,
+          "revisionDirection": "UNCHANGED",
+          "providerRunRelation": "SAME_PROVIDER_RUN_METADATA"
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-05",
+        "daysFromRetrievalDateUtc": 6,
+        "dischargeM3s": 89.99,
+        "ensemble": {
+          "meanM3s": 144.76,
+          "medianM3s": 124.31,
+          "p25M3s": 97.29,
+          "p75M3s": 183.75,
+          "interquartileWidthM3s": 86.46
+        },
+        "flowSignal": "NORMAL_FLOW",
+        "flowSignalLabel": "L\u01B0u l\u01B0\u1EE3ng d\u01B0\u1EDBi P90 c\u1EE7a l\u1ECBch s\u1EED m\u00F4 h\u00ECnh",
+        "historicalPercentileThresholds": {
+          "p90M3s": 206.34599999999992,
+          "p95M3s": 337.84,
+          "p99M3s": 880.3341999999989
+        },
+        "exceededThreshold": null,
+        "dischargeToP95Ratio": 0.26636869524035045,
+        "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+        "isOfficialWarning": false,
+        "changeFromPreviousDay": {
+          "adjacentDischargeM3s": 100.86,
+          "changeM3s": -10.870000000000005,
+          "changePercent": -10.777315090224079
+        },
+        "changeToNextDay": {
+          "adjacentDischargeM3s": 61.23,
+          "changeM3s": -28.759999999999998,
+          "changePercent": -31.95910656739638
+        },
+        "revision": {
+          "previousForecastFetchedAt": "2026-11-29T03:15:28.446397+00:00",
+          "previousForecastDischargeM3s": 89.99,
+          "currentForecastDischargeM3s": 89.99,
+          "revisionM3s": 0,
+          "revisionPercent": 0,
+          "revisionDirection": "UNCHANGED",
+          "providerRunRelation": "SAME_PROVIDER_RUN_METADATA"
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-06",
+        "daysFromRetrievalDateUtc": 7,
+        "dischargeM3s": 61.23,
+        "ensemble": {
+          "meanM3s": 81.98,
+          "medianM3s": 75.91,
+          "p25M3s": 64.02,
+          "p75M3s": 92.56,
+          "interquartileWidthM3s": 28.540000000000006
+        },
+        "flowSignal": "NORMAL_FLOW",
+        "flowSignalLabel": "L\u01B0u l\u01B0\u1EE3ng d\u01B0\u1EDBi P90 c\u1EE7a l\u1ECBch s\u1EED m\u00F4 h\u00ECnh",
+        "historicalPercentileThresholds": {
+          "p90M3s": 206.34599999999992,
+          "p95M3s": 337.84,
+          "p99M3s": 880.3341999999989
+        },
+        "exceededThreshold": null,
+        "dischargeToP95Ratio": 0.18123964006630358,
+        "signalMethod": "HISTORICAL_FLOW_PERCENTILE",
+        "isOfficialWarning": false,
+        "changeFromPreviousDay": {
+          "adjacentDischargeM3s": 89.99,
+          "changeM3s": -28.759999999999998,
+          "changePercent": -31.95910656739638
+        },
+        "changeToNextDay": null,
+        "revision": {
+          "previousForecastFetchedAt": "2026-11-29T03:15:28.446397+00:00",
+          "previousForecastDischargeM3s": 61.23,
+          "currentForecastDischargeM3s": 61.23,
+          "revisionM3s": 0,
+          "revisionPercent": 0,
+          "revisionDirection": "UNCHANGED",
+          "providerRunRelation": "SAME_PROVIDER_RUN_METADATA"
+        }
+      }
+    ],
+    "dataQuality": {
+      "status": "VALID",
+      "freshnessStatus": "SAME_PROVIDER_RUN_METADATA",
+      "gridVerificationStatus": "VERIFIED",
+      "isStale": false,
+      "fallbackSnapshotFetchedAt": null,
+      "fallbackSource": null,
+      "providerRunRelation": "SAME_PROVIDER_RUN_METADATA",
+      "limitations": [
+        "MODEL_GRID_REFERENCE",
+        "MODEL_MINOR_VERSION_UNAVAILABLE",
+        "SERIES_ISSUE_TIME_UNAVAILABLE",
+        "RETRIEVAL_DAY_OFFSET_NOT_MODEL_LEAD",
+        "CONSOLIDATED_V4_PERCENTILE_SIGNAL",
+        "NO_VALIDATED_WATER_LEVEL_OR_OFFICIAL_ALERT",
+        "NO_INDEPENDENT_OPERATIONAL_SKILL_EVALUATION"
+      ]
+    },
+    "isOfficialFloodWarning": false,
+    "forecastMode": "DIRECT",
+    "dataOrigin": "MODEL_FORECAST",
+    "issuedAt": null,
+    "waterLevelM": null,
+    "officialAlertLevel": null
+  },
+  "providerRequest": "https://flood-api.open-meteo.com/v1/flood?latitude=15.725\u0026longitude=107.775\u0026models=forecast_v4\u0026daily=river_discharge,river_discharge_mean,river_discharge_median,river_discharge_p25,river_discharge_p75\u0026timezone=GMT\u0026forecast_days=8\u0026past_days=0\u0026cell_selection=nearest",
+  "sourceBodySha256": "f3d3b94ef8e2de3058feaafc31f9a7a6cd09415a05e2011f053d88b8ccfdd367",
+  "providerMetadataBefore": {
+    "initializedAt": "2026-11-28T00:00:00+00:00",
+    "availableAt": "2026-11-28T12:47:05+00:00",
+    "modifiedAt": "2026-11-28T12:47:05+00:00"
+  },
+  "providerMetadataAfter": {
+    "initializedAt": "2026-11-28T00:00:00+00:00",
+    "availableAt": "2026-11-28T12:47:05+00:00",
+    "modifiedAt": "2026-11-28T12:47:05+00:00"
+  },
+  "providerResponseBase64": "eyJsYXRpdHVkZSI6MTUuNzI1MDA2LCJsb25naXR1ZGUiOjEwNy43NzUwMjQsImdlbmVyYXRpb250aW1lX21zIjowLjc5OTc3NTEyMzU5NjE5MTQsInV0Y19vZmZzZXRfc2Vjb25kcyI6MCwidGltZXpvbmUiOiJHTVQiLCJ0aW1lem9uZV9hYmJyZXZpYXRpb24iOiJHTVQiLCJlbGV2YXRpb24iOjUzOC4wLCJkYWlseV91bml0cyI6eyJ0aW1lIjoiaXNvODYwMSIsInJpdmVyX2Rpc2NoYXJnZSI6Im3Csy9zIiwicml2ZXJfZGlzY2hhcmdlX21lYW4iOiJtwrMvcyIsInJpdmVyX2Rpc2NoYXJnZV9tZWRpYW4iOiJtwrMvcyIsInJpdmVyX2Rpc2NoYXJnZV9wMjUiOiJtwrMvcyIsInJpdmVyX2Rpc2NoYXJnZV9wNzUiOiJtwrMvcyJ9LCJkYWlseSI6eyJ0aW1lIjpbIjIwMjYtMTEtMjkiLCIyMDI2LTExLTMwIiwiMjAyNi0xMi0wMSIsIjIwMjYtMTItMDIiLCIyMDI2LTEyLTAzIiwiMjAyNi0xMi0wNCIsIjIwMjYtMTItMDUiLCIyMDI2LTEyLTA2Il0sInJpdmVyX2Rpc2NoYXJnZSI6WzkzNi41Niw4NDYuMjMsNDI2LjU2LDIwNi45NywxMDguNjUsMTAwLjg2LDg5Ljk5LDYxLjIzXSwicml2ZXJfZGlzY2hhcmdlX21lYW4iOls5MzcuOTcsODg3Ljk0LDU4Ny44OCwzNDcuMjMsMTU2LjcyLDE0OS41OCwxNDQuNzYsODEuOThdLCJyaXZlcl9kaXNjaGFyZ2VfbWVkaWFuIjpbOTIzLjcwLDg0Ni4yMyw1MTQuMjMsMjcxLjI3LDE0My4yMSwxMjMuMTcsMTI0LjMxLDc1LjkxXSwicml2ZXJfZGlzY2hhcmdlX3AyNSI6Wzg5Mi4zMSw3MzMuNTIsMzk5Ljg3LDIwNy4yMSwxMTYuNTYsOTUuOTQsOTcuMjksNjQuMDJdLCJyaXZlcl9kaXNjaGFyZ2VfcDc1IjpbOTc1LjExLDEwNTEuMjQsNjg0LjI2LDQ1Ni4yMywxOTUuMTIsMTYyLjMxLDE4My43NSw5Mi41Nl19fQ=="
+}

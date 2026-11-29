@@ -1,0 +1,166 @@
+{
+  "formatVersion": 1,
+  "forecast": {
+    "stationCode": "thanh_my",
+    "stationName": "Th\u00E0nh M\u1EF9",
+    "basinCode": "vu_gia_thu_bon",
+    "riverBranchCode": "vu_gia",
+    "source": "OPEN_METEO_GLOFAS",
+    "sourceProduct": "forecast_v4",
+    "sourceUrl": "https://open-meteo.com/en/docs/flood-api",
+    "modelVersion": "glofas_v4",
+    "dischargeUnit": "m3/s",
+    "dayBasis": "GMT_PROVIDER_DAILY_LABEL",
+    "grid": {
+      "id": "glofas_v4:15.725:107.775",
+      "latitude": 15.725,
+      "longitude": 107.775,
+      "upstreamAreaKm2": 1960.136962890625
+    },
+    "flowRiskReference": {
+      "forecastModelVersion": "glofas_v4",
+      "historyProduct": "consolidated_v4",
+      "gridId": "glofas_v4:15.725:107.775",
+      "startDate": "1997-01-01",
+      "endDate": "2012-12-31",
+      "method": "EMPIRICAL_DAILY_QUANTILE_LINEAR",
+      "historySha256": "dbf30e88ca0d6683984fc4cfb4f2a0b58cbc74aca630a04b665168f1a33e05c3",
+      "p90M3s": 206.34599999999992,
+      "p95M3s": 337.84,
+      "p99M3s": 880.3341999999989
+    },
+    "fetchedAt": "2026-11-29T03:12:58.5148165+00:00",
+    "providerUpdate": {
+      "status": "MODEL_LEVEL_METADATA",
+      "modelInitializedAt": "2026-11-28T00:00:00+00:00",
+      "modelUpdateAvailableAt": "2026-11-28T12:47:05+00:00",
+      "modelDataModifiedAt": "2026-11-28T12:47:05+00:00"
+    },
+    "snapshotId": "20261129T0312585148165Z-e9b53e1f726742688b5086ed53e05c96",
+    "predictions": [
+      {
+        "targetDateUtc": "2026-11-29",
+        "daysFromRetrievalDateUtc": 0,
+        "dischargeM3s": 936.56,
+        "flowSignal": "EXTREME_FLOW_SIGNAL",
+        "ensemble": {
+          "meanM3s": 937.97,
+          "medianM3s": 923.7,
+          "p25M3s": 892.31,
+          "p75M3s": 975.11
+        }
+      },
+      {
+        "targetDateUtc": "2026-11-30",
+        "daysFromRetrievalDateUtc": 1,
+        "dischargeM3s": 846.23,
+        "flowSignal": "HIGH_FLOW",
+        "ensemble": {
+          "meanM3s": 887.94,
+          "medianM3s": 846.23,
+          "p25M3s": 733.52,
+          "p75M3s": 1051.24
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-01",
+        "daysFromRetrievalDateUtc": 2,
+        "dischargeM3s": 426.56,
+        "flowSignal": "HIGH_FLOW",
+        "ensemble": {
+          "meanM3s": 587.88,
+          "medianM3s": 514.23,
+          "p25M3s": 399.87,
+          "p75M3s": 684.26
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-02",
+        "daysFromRetrievalDateUtc": 3,
+        "dischargeM3s": 206.97,
+        "flowSignal": "ELEVATED_FLOW",
+        "ensemble": {
+          "meanM3s": 347.23,
+          "medianM3s": 271.27,
+          "p25M3s": 207.21,
+          "p75M3s": 456.23
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-03",
+        "daysFromRetrievalDateUtc": 4,
+        "dischargeM3s": 108.65,
+        "flowSignal": "BELOW_P90",
+        "ensemble": {
+          "meanM3s": 156.72,
+          "medianM3s": 143.21,
+          "p25M3s": 116.56,
+          "p75M3s": 195.12
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-04",
+        "daysFromRetrievalDateUtc": 5,
+        "dischargeM3s": 100.86,
+        "flowSignal": "BELOW_P90",
+        "ensemble": {
+          "meanM3s": 149.58,
+          "medianM3s": 123.17,
+          "p25M3s": 95.94,
+          "p75M3s": 162.31
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-05",
+        "daysFromRetrievalDateUtc": 6,
+        "dischargeM3s": 89.99,
+        "flowSignal": "BELOW_P90",
+        "ensemble": {
+          "meanM3s": 144.76,
+          "medianM3s": 124.31,
+          "p25M3s": 97.29,
+          "p75M3s": 183.75
+        }
+      },
+      {
+        "targetDateUtc": "2026-12-06",
+        "daysFromRetrievalDateUtc": 7,
+        "dischargeM3s": 61.23,
+        "flowSignal": "BELOW_P90",
+        "ensemble": {
+          "meanM3s": 81.98,
+          "medianM3s": 75.91,
+          "p25M3s": 64.02,
+          "p75M3s": 92.56
+        }
+      }
+    ],
+    "limitations": [
+      "MODEL_GRID_REFERENCE",
+      "MODEL_MINOR_VERSION_UNAVAILABLE",
+      "SERIES_ISSUE_TIME_UNAVAILABLE",
+      "RETRIEVAL_DAY_OFFSET_NOT_MODEL_LEAD",
+      "CONSOLIDATED_V4_PERCENTILE_SIGNAL",
+      "NO_VALIDATED_WATER_LEVEL_OR_OFFICIAL_ALERT",
+      "NO_INDEPENDENT_OPERATIONAL_SKILL_EVALUATION"
+    ],
+    "forecastMode": "DIRECT",
+    "dataOrigin": "MODEL_FORECAST",
+    "issuedAt": null,
+    "waterLevelM": null,
+    "officialAlertLevel": null
+  },
+  "providerRequest": "https://flood-api.open-meteo.com/v1/flood?latitude=15.725\u0026longitude=107.775\u0026models=forecast_v4\u0026daily=river_discharge,river_discharge_mean,river_discharge_median,river_discharge_p25,river_discharge_p75\u0026timezone=GMT\u0026forecast_days=8\u0026past_days=0\u0026cell_selection=nearest",
+  "sourceBodySha256": "ee00f0594ac46f39b14219c196a13067a5d63bee9bedc78aa16cce85bb73eef7",
+  "providerMetadataBefore": {
+    "initializedAt": "2026-11-28T00:00:00+00:00",
+    "availableAt": "2026-11-28T12:47:05+00:00",
+    "modifiedAt": "2026-11-28T12:47:05+00:00"
+  },
+  "providerMetadataAfter": {
+    "initializedAt": "2026-11-28T00:00:00+00:00",
+    "availableAt": "2026-11-28T12:47:05+00:00",
+    "modifiedAt": "2026-11-28T12:47:05+00:00"
+  },
+  "providerResponseBase64": "eyJsYXRpdHVkZSI6MTUuNzI1MDA2LCJsb25naXR1ZGUiOjEwNy43NzUwMjQsImdlbmVyYXRpb250aW1lX21zIjoxLjA4MzAxNjM5NTU2ODg0NzcsInV0Y19vZmZzZXRfc2Vjb25kcyI6MCwidGltZXpvbmUiOiJHTVQiLCJ0aW1lem9uZV9hYmJyZXZpYXRpb24iOiJHTVQiLCJlbGV2YXRpb24iOjUzOC4wLCJkYWlseV91bml0cyI6eyJ0aW1lIjoiaXNvODYwMSIsInJpdmVyX2Rpc2NoYXJnZSI6Im3Csy9zIiwicml2ZXJfZGlzY2hhcmdlX21lYW4iOiJtwrMvcyIsInJpdmVyX2Rpc2NoYXJnZV9tZWRpYW4iOiJtwrMvcyIsInJpdmVyX2Rpc2NoYXJnZV9wMjUiOiJtwrMvcyIsInJpdmVyX2Rpc2NoYXJnZV9wNzUiOiJtwrMvcyJ9LCJkYWlseSI6eyJ0aW1lIjpbIjIwMjYtMTEtMjkiLCIyMDI2LTExLTMwIiwiMjAyNi0xMi0wMSIsIjIwMjYtMTItMDIiLCIyMDI2LTEyLTAzIiwiMjAyNi0xMi0wNCIsIjIwMjYtMTItMDUiLCIyMDI2LTEyLTA2Il0sInJpdmVyX2Rpc2NoYXJnZSI6WzkzNi41Niw4NDYuMjMsNDI2LjU2LDIwNi45NywxMDguNjUsMTAwLjg2LDg5Ljk5LDYxLjIzXSwicml2ZXJfZGlzY2hhcmdlX21lYW4iOls5MzcuOTcsODg3Ljk0LDU4Ny44OCwzNDcuMjMsMTU2LjcyLDE0OS41OCwxNDQuNzYsODEuOThdLCJyaXZlcl9kaXNjaGFyZ2VfbWVkaWFuIjpbOTIzLjcwLDg0Ni4yMyw1MTQuMjMsMjcxLjI3LDE0My4yMSwxMjMuMTcsMTI0LjMxLDc1LjkxXSwicml2ZXJfZGlzY2hhcmdlX3AyNSI6Wzg5Mi4zMSw3MzMuNTIsMzk5Ljg3LDIwNy4yMSwxMTYuNTYsOTUuOTQsOTcuMjksNjQuMDJdLCJyaXZlcl9kaXNjaGFyZ2VfcDc1IjpbOTc1LjExLDEwNTEuMjQsNjg0LjI2LDQ1Ni4yMywxOTUuMTIsMTYyLjMxLDE4My43NSw5Mi41Nl19fQ=="
+}

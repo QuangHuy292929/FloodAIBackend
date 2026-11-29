@@ -18,11 +18,6 @@ public sealed record CatalogDataSource(
 
 public sealed record CatalogMetric(long Id, string Code, string Name, string QuantityType);
 
-public sealed record CatalogObservation(
-    long Id, long StationId, long MetricId, long SourceId, DateTime TimestampLocal,
-    double ValueRaw, string QualityStatus, DateTimeOffset? AvailableAt,
-    string DataOrigin, string? Unit, DateTimeOffset? IngestedAt);
-
 public sealed record CatalogActionView(
     long Id, long AdminId, string Action, string ResourceType, string ResourceKey, DateTimeOffset CreatedAt);
 

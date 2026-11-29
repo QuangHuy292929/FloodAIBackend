@@ -1,4 +1,3 @@
-using System.Globalization;
 using FloodAI.DataAccess;
 using FloodAI.DataAccess.Entities;
 using FloodAI.DataAccess.Observations;
@@ -27,15 +26,13 @@ public sealed class AdminDataCatalogService(FloodAiDbContext dbContext)
         }
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        await dbContext.Database.ExecuteSqlInterpolatedAsync(
-            $"SELECT pg_advisory_xact_lock(hashtext({VanUcObservationDataset.ImportLockKey}));", cancellationToken);
         var source = id is { } existingId
             ? await dbContext.DataSources.FindAsync([existingId], cancellationToken) ??
               throw new CatalogException(CatalogError.NotFound, "Data source not found.")
             : new DataSource { Name = name, SourceType = sourceType, Status = "ACTIVE" };
         if (source.Name != name || !source.SourceType.Equals(sourceType, StringComparison.OrdinalIgnoreCase))
         {
-            throw new CatalogException(CatalogError.Conflict, "The data source name and type identify the imported dataset.");
+            throw new CatalogException(CatalogError.Conflict, "The data source name and type cannot change.");
         }
 
         if (id is null)
@@ -49,13 +46,11 @@ public sealed class AdminDataCatalogService(FloodAiDbContext dbContext)
         }
         var timeBasis = input.TimeBasis?.Trim().ToUpperInvariant() ?? source.TimeBasis;
         var supportsUpdates = input.SupportsUpdates ?? source.SupportsUpdates;
-        if (!ObservationMetadata.IsKnownTimeBasis(timeBasis) ||
-            (name == VanUcObservationDataset.SourceName && sourceType == VanUcObservationDataset.SourceType &&
-                timeBasis != VanUcObservationDataset.TimeBasis))
+        if (!ObservationMetadata.IsKnownTimeBasis(timeBasis))
         {
-            throw new CatalogException(CatalogError.Invalid, "The time basis is unsupported or would change the Văn Úc source clock.");
+            throw new CatalogException(CatalogError.Invalid, "The time basis is unsupported.");
         }
-        if (sourceType == VanUcObservationDataset.SourceType && supportsUpdates)
+        if (sourceType == "HISTORICAL_CSV" && supportsUpdates)
         {
             throw new CatalogException(CatalogError.Invalid, "Historical CSV is not an updating source.");
         }
@@ -90,13 +85,6 @@ public sealed class AdminDataCatalogService(FloodAiDbContext dbContext)
         {
             throw new CatalogException(CatalogError.Conflict, "The metric code and quantity type cannot change.");
         }
-        if (id is null &&
-            ((code == VanUcObservationDataset.WaterLevelCode || code == VanUcObservationDataset.DischargeCode) &&
-             quantity != code))
-        {
-            throw new CatalogException(CatalogError.Invalid, "The Văn Úc metric code must match its quantity type.");
-        }
-
         metric.Name = input.Name.Trim();
         if (id is null)
         {
@@ -105,44 +93,6 @@ public sealed class AdminDataCatalogService(FloodAiDbContext dbContext)
 
         await SaveAsync(adminId, id is null ? "CREATE" : "UPDATE", "METRIC", metric.Code, cancellationToken);
         return new CatalogMetric(metric.Id, metric.Code, metric.Name, metric.QuantityType);
-    }
-
-    public Task<CatalogPage<CatalogObservation>> GetObservationsAsync(
-        long? stationId, string? qualityStatus, int page, int pageSize, CancellationToken cancellationToken)
-    {
-        var status = qualityStatus?.Trim().ToUpperInvariant();
-        if (status is not null && !ObservationQuality.IsKnown(status))
-        {
-            throw new CatalogException(CatalogError.Invalid, "Unknown observation quality status.");
-        }
-        return PageAsync(dbContext.Observations.AsNoTracking()
-            .Where(observation => (stationId == null || observation.StationId == stationId) &&
-                                  (status == null || observation.QualityStatus == status))
-            .OrderByDescending(observation => observation.TimestampLocal).ThenByDescending(observation => observation.Id)
-            .Select(observation => new CatalogObservation(observation.Id, observation.StationId, observation.MetricId,
-                observation.SourceId, observation.TimestampLocal, observation.ValueRaw, observation.QualityStatus,
-                observation.AvailableAt, observation.DataOrigin, observation.Unit, observation.IngestedAt)),
-            page, pageSize, cancellationToken);
-    }
-
-    public async Task<CatalogObservation> SetObservationMetadataAsync(
-        long adminId, long id, string qualityStatus, DateTimeOffset? availableAt, CancellationToken cancellationToken)
-    {
-        var status = qualityStatus.Trim().ToUpperInvariant();
-        if (!ObservationQuality.IsKnown(status))
-        {
-            throw new CatalogException(CatalogError.Invalid, "Unknown observation quality status.");
-        }
-        var observation = await dbContext.Observations.FindAsync([id], cancellationToken) ??
-                          throw new CatalogException(CatalogError.NotFound, "Observation not found.");
-        observation.QualityStatus = status;
-        observation.AvailableAt = availableAt?.ToUniversalTime();
-
-        await SaveAsync(adminId, "UPDATE_METADATA", "OBSERVATION", id.ToString(CultureInfo.InvariantCulture),
-            cancellationToken);
-        return new CatalogObservation(observation.Id, observation.StationId, observation.MetricId,
-            observation.SourceId, observation.TimestampLocal, observation.ValueRaw, observation.QualityStatus,
-            observation.AvailableAt, observation.DataOrigin, observation.Unit, observation.IngestedAt);
     }
 
     public Task<CatalogPage<CatalogActionView>> GetActionsAsync(

@@ -16,12 +16,6 @@ public sealed class FloodAiDbContext(DbContextOptions<FloodAiDbContext> options)
     public DbSet<UserSession> UserSessions => Set<UserSession>();
     public DbSet<DataSource> DataSources => Set<DataSource>();
     public DbSet<Metric> Metrics => Set<Metric>();
-    public DbSet<Observation> Observations => Set<Observation>();
-    public DbSet<ForecastModel> ForecastModels => Set<ForecastModel>();
-    public DbSet<ForecastRun> ForecastRuns => Set<ForecastRun>();
-    public DbSet<ForecastValue> ForecastValues => Set<ForecastValue>();
-    public DbSet<StationThreshold> StationThresholds => Set<StationThreshold>();
-    public DbSet<WarningEvaluation> WarningEvaluations => Set<WarningEvaluation>();
     public DbSet<CommunityPost> CommunityPosts => Set<CommunityPost>();
     public DbSet<PostMedia> PostMedia => Set<PostMedia>();
     public DbSet<PostComment> PostComments => Set<PostComment>();

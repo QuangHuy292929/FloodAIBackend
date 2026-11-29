@@ -82,54 +82,11 @@ Backend dùng `IMemoryCache` trong tiến trình .NET. Hai API dùng cache riên
 
 Các mốc tuổi được tính từ lúc backend tải dữ liệu thành công. Đặt giá trị theo định dạng `hh:mm:ss` trong appsettings hoặc dùng biến môi trường, ví dụ `Weather__Cache__CurrentFreshFor=00:15:00`. API đánh dấu bản dùng lại sau lỗi bằng `isStale: true` và giữ `fetchedAt` gốc. Khi hết bản phù hợp, API trả `503`.
 
-## Danh mục thủy văn và nguồn quan trắc
+## Danh mục địa lý và nguồn dữ liệu
 
 Áp dụng migration `AddHydrologyMetadata` trước khi khởi động bản backend này. Dùng `GET /api/v1/basins/{id}/branches` để lấy nhánh sông, rồi thêm `branchId` khi gọi danh sách trạm trong lưu vực. Trạm chưa phân nhánh vẫn có trong danh sách lưu vực. Thuộc tính `updateSourceStatus` cho biết trạm đã được liên kết với nguồn có khả năng cập nhật hay chưa.
 
-API quan trắc có thể lọc theo `sourceId` và `dataOrigin`. Mỗi điểm có xuất xứ, đơn vị nếu đã xác minh, trạng thái chất lượng, quy ước giờ theo nguồn và thời điểm nhập nếu biết. Xem chi tiết trong [hợp đồng API](docs/api-reference.md).
-
-## Quan trắc Văn Úc
-
-- `GET /api/v1/stations/{id}/metrics` liệt kê các đại lượng có dữ liệu tại trạm. Đơn vị chưa xác minh có giá trị `null`.
-- `GET /api/v1/stations/{id}/observations?metric=water_level&from=2021-01-01&to=2021-01-02&page=1&pageSize=250` trả chuỗi giá trị gốc, nguồn và trạng thái chất lượng. `from` được tính vào kết quả, `to` là mốc loại trừ. Hai tham số dùng ngày ISO hoặc giờ ISO theo đồng hồ nguồn, ví dụ `2021-01-01T08:00:00`. Mỗi trang có tối đa 1.000 điểm và kèm `hasNextPage`.
-
-Chạy lệnh ở thư mục `backend`. Kiểm tra CSV trước khi nhập:
-
-```powershell
-$csvPath = (Resolve-Path '..\datasets\processed\van_uc_hourly.csv').Path
-dotnet run --project FloodAI.Api --launch-profile http -- --import-van-uc "$csvPath" --dry-run
-```
-
-Khi cả hai trạm đã được đăng ký trong lưu vực `van_uc`, thay `TRUNG_TRANG_ID` và `HON_DAU_ID` bằng ID của từng trạm rồi chạy:
-
-```powershell
-dotnet run --project FloodAI.Api --launch-profile http -- --import-van-uc "$csvPath" --trung-trang-id TRUNG_TRANG_ID --hon-dau-id HON_DAU_ID
-```
-
-Lệnh nhập dùng kết nối `ConnectionStrings:FloodAI` và ghi toàn bộ file trong một giao dịch. Kết quả kiểm tra kỳ vọng là 17.520 giờ và 52.560 giá trị. Chạy lại cùng tệp bỏ qua bản ghi đã có. Nếu gặp giá trị khác ở cùng nguồn, trạm, đại lượng và giờ, giao dịch được hủy để có thể kiểm tra sự khác biệt trước khi ghi.
-
-## Dự báo lịch sử Văn Úc
-
-Từ thư mục `backend`, tạo môi trường Python 3.13 cho dịch vụ inference và chạy dịch vụ trên loopback. Dịch vụ dùng ba model đã huấn luyện, manifest và hàm tạo đặc trưng trong thư mục `../ml`. Có thể chỉ định thư mục ML bằng biến `FLOODAI_ML_DIR`.
-
-```powershell
-python -m venv .venv-inference
-.\.venv-inference\Scripts\python.exe -m pip install -r inference\requirements.txt
-.\.venv-inference\Scripts\python.exe -m uvicorn inference.app:app --host 127.0.0.1 --port 8091
-```
-
-API gọi dịch vụ qua `ForecastInference:BaseUrl`, mặc định là `http://127.0.0.1:8091/`. Có thể cấu hình bằng biến môi trường `ForecastInference__BaseUrl`.
-
-Sau khi đăng ký hai trạm và nhập CSV Văn Úc, mở terminal thứ hai. Thay `TRUNG_TRANG_ID` bằng ID thật rồi đăng ký ba model và ngưỡng nghiên cứu:
-
-```powershell
-dotnet run --project FloodAI.Api --launch-profile http -- --register-van-uc-forecast TRUNG_TRANG_ID
-```
-
-- `GET /api/v1/stations/{id}/models` trả danh sách mô hình Văn Úc đang hoạt động cho trạm.
-- `POST /api/v1/forecasts/historical` nhận JSON với `stationId` và `issueTimeLocal`, ví dụ `2022-10-15T12:00:00`. Giờ phát hành theo đồng hồ dữ liệu nguồn và phải đúng đầu giờ.
-
-API cần 48 giờ liên tiếp cho ba chuỗi đầu vào và trả dự báo mực nước Trung Trang ở `+1h`, `+3h`, `+6h`. Thực đo ở giờ mục tiêu được trả nếu có. Kết quả theo thang đo gốc và được đánh giá với **Q95 = 142**, ngưỡng nghiên cứu trên dữ liệu lịch sử. Mỗi yêu cầu hợp lệ gọi `POST /predict` của worker Python, kể cả khi trạm, giờ và dữ liệu đầu vào trùng với lượt trước. Backend lưu một lượt chạy mới cùng kết quả so ngưỡng trong PostgreSQL. Khi worker không khả dụng, API trả HTTP `503`.
+Migration `RemoveLegacyHydrology` xóa sáu bảng quan trắc và mô phỏng XGBoost cũ. Sao lưu các bảng nếu cần lưu trữ trước khi chạy migration. Rollback chỉ tạo lại cấu trúc bảng, dữ liệu được phục hồi từ bản sao lưu. Dự báo hiện hành dùng [danh mục và ngưỡng GloFAS](docs/multi-basin/README.md).
 
 ## Tài khoản và phân quyền
 
@@ -218,20 +175,9 @@ Các API bên dưới cần Bearer token của tài khoản `ADMIN`. Áp dụng 
 | --- | --- |
 | `GET`, `POST /api/v1/admin/catalog/{collection}`, `PUT /api/v1/admin/catalog/{collection}/{id}` | Liệt kê, thêm và cập nhật. Các collection là `basins`, `areas`, `branches`, `stations`, `sources` và `metrics`. |
 | `PUT /api/v1/admin/catalog/stations/{id}/hydrology-links` | Gán hoặc xóa liên kết nhánh sông và nguồn cập nhật của trạm. |
-| `GET /api/v1/admin/catalog/observations` | Đọc giá trị và metadata, lọc theo `stationId` hoặc `qualityStatus`. |
-| `PUT /api/v1/admin/catalog/observations/{id}/metadata` | Cập nhật `qualityStatus` và `availableAt`. |
 | `GET /api/v1/admin/catalog/actions` | Xem nhật ký, có thể lọc `resourceType` như `BASIN` hoặc `FORECAST_BUNDLE`. |
-| `GET /api/v1/admin/stations/{stationId}/models` | Xem phiên bản, kỳ dự báo, tệp mô hình và trạng thái đăng ký. |
-| `POST /api/v1/admin/stations/{stationId}/models/register-van-uc` | Đăng ký bộ mô hình từ worker Văn Úc và ngưỡng Q95. Cần dữ liệu quan trắc đã nhập và worker đang chạy. |
-| `PATCH /api/v1/admin/stations/{stationId}/models/{version}/status` | Bật hoặc tắt đồng thời các kỳ của một phiên bản. |
-| `GET /api/v1/admin/stations/{stationId}/thresholds` | Xem ngưỡng, nguồn, tình trạng đơn vị và trạng thái kích hoạt. |
-| `PATCH /api/v1/admin/stations/{stationId}/thresholds/{thresholdId}/status` | Bật hoặc tắt ngưỡng Q95 đã đăng ký. |
 
 Khi cập nhật danh mục, gửi đầy đủ trường của đối tượng. Mã danh mục, lưu vực của trạm, tên và loại nguồn, và loại đại lượng của metric được cố định sau khi tạo. Dùng `isActive: false` để tắt lưu vực, khu vực hoặc nguồn. Trạm thuộc lưu vực đã tắt sẽ bị ẩn khỏi API danh mục công khai. Trạm và đại lượng hiện dùng cấu trúc dữ liệu gốc, không có trường trạng thái riêng.
-
-Danh sách quan trắc và nhật ký nhận `page` và `pageSize`. Mỗi trang có tối đa 100 bản ghi. Chất lượng quan trắc gồm `SOURCE_UNVERIFIED`, `VALID`, `SUSPECT` và `INVALID`. Gửi `availableAt` theo ISO 8601 có múi giờ hoặc gửi `null` để xóa thời điểm. Giá trị và giờ gốc của nguồn được giữ nguyên. Dự báo lịch sử bỏ qua bản ghi `SUSPECT` và `INVALID` khi lấy đầu vào và thực đo để đối chiếu.
-
-Các thao tác bật hoặc tắt dùng JSON `{"isActive":false}` hoặc `{"isActive":true}`. Đăng ký lại giữ trạng thái của bộ mô hình và ngưỡng đã có. Q95 bằng 142 theo thang đo gốc trong manifest và giữ nguồn gốc để đối chiếu các đánh giá đã lưu.
 
 ## Dự báo lưu lượng Vu Gia Thu Bồn
 

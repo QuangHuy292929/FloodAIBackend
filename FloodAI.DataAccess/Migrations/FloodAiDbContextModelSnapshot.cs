@@ -385,50 +385,6 @@ namespace FloodAI.DataAccess.Migrations
                         });
                 });
 
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.ForecastModel", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<string>("ArtifactPath")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("artifact_path");
-
-                    b.Property<int>("HorizonHours")
-                        .HasColumnType("integer")
-                        .HasColumnName("horizon_hours");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_active");
-
-                    b.Property<string>("ManifestHash")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("manifest_hash");
-
-                    b.Property<long>("StationId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("station_id");
-
-                    b.Property<string>("Version")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("version");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("StationId", "Version", "HorizonHours")
-                        .IsUnique();
-
-                    b.ToTable("forecast_models", (string)null);
-                });
-
             modelBuilder.Entity("FloodAI.DataAccess.Entities.ForecastRegistryDocument", b =>
                 {
                     b.Property<string>("Key")
@@ -453,90 +409,6 @@ namespace FloodAI.DataAccess.Migrations
                         {
                             t.HasCheckConstraint("ck_forecast_registry_documents_key", "registry_key = 'public'");
                         });
-                });
-
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.ForecastRun", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-                    b.Property<string>("InputHash")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("input_hash");
-
-                    b.Property<DateTime>("IssueTimeLocal")
-                        .HasColumnType("timestamp without time zone")
-                        .HasColumnName("issue_time_local");
-
-                    b.Property<string>("ModelBundleHash")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("model_bundle_hash");
-
-                    b.Property<long>("StationId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("station_id");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("status");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("StationId");
-
-                    b.ToTable("forecast_runs", (string)null);
-                });
-
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.ForecastValue", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<int>("HorizonHours")
-                        .HasColumnType("integer")
-                        .HasColumnName("horizon_hours");
-
-                    b.Property<long>("ModelId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("model_id");
-
-                    b.Property<double>("PredictedValueRaw")
-                        .HasColumnType("double precision")
-                        .HasColumnName("predicted_value_raw");
-
-                    b.Property<long>("RunId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("run_id");
-
-                    b.Property<DateTime>("TargetTimeLocal")
-                        .HasColumnType("timestamp without time zone")
-                        .HasColumnName("target_time_local");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ModelId");
-
-                    b.HasIndex("RunId", "HorizonHours")
-                        .IsUnique();
-
-                    b.ToTable("forecast_values", (string)null);
                 });
 
             modelBuilder.Entity("FloodAI.DataAccess.Entities.Metric", b =>
@@ -618,75 +490,6 @@ namespace FloodAI.DataAccess.Migrations
                     b.ToTable("moderation_actions", null, t =>
                         {
                             t.HasCheckConstraint("ck_moderation_actions_single_target", "(post_id IS NOT NULL) <> (comment_id IS NOT NULL)");
-                        });
-                });
-
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.Observation", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTimeOffset?>("AvailableAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("available_at");
-
-                    b.Property<string>("DataOrigin")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("text")
-                        .HasDefaultValue("UNCLASSIFIED")
-                        .HasColumnName("data_origin");
-
-                    b.Property<DateTimeOffset?>("IngestedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("ingested_at");
-
-                    b.Property<long>("MetricId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("metric_id");
-
-                    b.Property<string>("QualityStatus")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("quality_status");
-
-                    b.Property<long>("SourceId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("source_id");
-
-                    b.Property<long>("StationId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("station_id");
-
-                    b.Property<DateTime>("TimestampLocal")
-                        .HasColumnType("timestamp without time zone")
-                        .HasColumnName("timestamp_local");
-
-                    b.Property<string>("Unit")
-                        .HasMaxLength(32)
-                        .HasColumnType("character varying(32)")
-                        .HasColumnName("unit");
-
-                    b.Property<double>("ValueRaw")
-                        .HasColumnType("double precision")
-                        .HasColumnName("value_raw");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MetricId");
-
-                    b.HasIndex("SourceId");
-
-                    b.HasIndex("StationId", "MetricId", "SourceId", "TimestampLocal")
-                        .IsUnique();
-
-                    b.ToTable("observations", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_observations_data_origin", "data_origin IN ('OBSERVED', 'ESTIMATED', 'SYNTHETIC', 'UNCLASSIFIED')");
                         });
                 });
 
@@ -872,49 +675,6 @@ namespace FloodAI.DataAccess.Migrations
                     b.ToTable("stations", (string)null);
                 });
 
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.StationThreshold", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_active");
-
-                    b.Property<string>("Source")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("source");
-
-                    b.Property<long>("StationId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("station_id");
-
-                    b.Property<string>("ThresholdType")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("threshold_type");
-
-                    b.Property<string>("UnitStatus")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("unit_status");
-
-                    b.Property<double>("ValueRaw")
-                        .HasColumnType("double precision")
-                        .HasColumnName("value_raw");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("StationId");
-
-                    b.ToTable("station_thresholds", (string)null);
-                });
-
             modelBuilder.Entity("FloodAI.DataAccess.Entities.User", b =>
                 {
                     b.Property<long>("Id")
@@ -1076,43 +836,6 @@ namespace FloodAI.DataAccess.Migrations
                     b.ToTable("user_station_follows", (string)null);
                 });
 
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.WarningEvaluation", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<DateTimeOffset>("EvaluatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("evaluated_at")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-                    b.Property<long>("ForecastValueId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("forecast_value_id");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("status");
-
-                    b.Property<long>("ThresholdId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("threshold_id");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ForecastValueId");
-
-                    b.HasIndex("ThresholdId");
-
-                    b.ToTable("warning_evaluations", (string)null);
-                });
-
             modelBuilder.Entity("FloodAI.DataAccess.Entities.Area", b =>
                 {
                     b.HasOne("FloodAI.DataAccess.Entities.Area", "Parent")
@@ -1220,47 +943,6 @@ namespace FloodAI.DataAccess.Migrations
                     b.Navigation("ResolvedBy");
                 });
 
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.ForecastModel", b =>
-                {
-                    b.HasOne("FloodAI.DataAccess.Entities.Station", "Station")
-                        .WithMany()
-                        .HasForeignKey("StationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Station");
-                });
-
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.ForecastRun", b =>
-                {
-                    b.HasOne("FloodAI.DataAccess.Entities.Station", "Station")
-                        .WithMany()
-                        .HasForeignKey("StationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Station");
-                });
-
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.ForecastValue", b =>
-                {
-                    b.HasOne("FloodAI.DataAccess.Entities.ForecastModel", "Model")
-                        .WithMany()
-                        .HasForeignKey("ModelId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("FloodAI.DataAccess.Entities.ForecastRun", "Run")
-                        .WithMany("Values")
-                        .HasForeignKey("RunId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Model");
-
-                    b.Navigation("Run");
-                });
-
             modelBuilder.Entity("FloodAI.DataAccess.Entities.ModerationAction", b =>
                 {
                     b.HasOne("FloodAI.DataAccess.Entities.User", "Admin")
@@ -1284,33 +966,6 @@ namespace FloodAI.DataAccess.Migrations
                     b.Navigation("Comment");
 
                     b.Navigation("Post");
-                });
-
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.Observation", b =>
-                {
-                    b.HasOne("FloodAI.DataAccess.Entities.Metric", "Metric")
-                        .WithMany()
-                        .HasForeignKey("MetricId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("FloodAI.DataAccess.Entities.DataSource", "Source")
-                        .WithMany()
-                        .HasForeignKey("SourceId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("FloodAI.DataAccess.Entities.Station", "Station")
-                        .WithMany()
-                        .HasForeignKey("StationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Metric");
-
-                    b.Navigation("Source");
-
-                    b.Navigation("Station");
                 });
 
             modelBuilder.Entity("FloodAI.DataAccess.Entities.PostComment", b =>
@@ -1388,17 +1043,6 @@ namespace FloodAI.DataAccess.Migrations
                     b.Navigation("UpdateSource");
                 });
 
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.StationThreshold", b =>
-                {
-                    b.HasOne("FloodAI.DataAccess.Entities.Station", "Station")
-                        .WithMany()
-                        .HasForeignKey("StationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Station");
-                });
-
             modelBuilder.Entity("FloodAI.DataAccess.Entities.UserAreaFollow", b =>
                 {
                     b.HasOne("FloodAI.DataAccess.Entities.Area", "Area")
@@ -1457,25 +1101,6 @@ namespace FloodAI.DataAccess.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.WarningEvaluation", b =>
-                {
-                    b.HasOne("FloodAI.DataAccess.Entities.ForecastValue", "ForecastValue")
-                        .WithMany()
-                        .HasForeignKey("ForecastValueId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("FloodAI.DataAccess.Entities.StationThreshold", "Threshold")
-                        .WithMany()
-                        .HasForeignKey("ThresholdId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("ForecastValue");
-
-                    b.Navigation("Threshold");
-                });
-
             modelBuilder.Entity("FloodAI.DataAccess.Entities.Area", b =>
                 {
                     b.Navigation("Children");
@@ -1495,11 +1120,6 @@ namespace FloodAI.DataAccess.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("Media");
-                });
-
-            modelBuilder.Entity("FloodAI.DataAccess.Entities.ForecastRun", b =>
-                {
-                    b.Navigation("Values");
                 });
 
             modelBuilder.Entity("FloodAI.DataAccess.Entities.RiverBranch", b =>

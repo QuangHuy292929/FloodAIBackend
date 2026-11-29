@@ -1,0 +1,78 @@
+{
+  "areaCode": "ha_noi",
+  "mappingStatus": "VERIFIED_REFERENCE_ASSOCIATION",
+  "impactStatus": "NOT_EVALUATED",
+  "associations": [
+    {
+      "areaCode": "ha_noi",
+      "basinCode": "song_hong",
+      "associationType": "REFERENCE_STATION_IN_AREA",
+      "mappingSource": "https://datafiles.hanoi.gov.vn/gov-hni/6244/VanBan/2026/5/13/QD-2493-2026.pdf",
+      "verificationStatus": "VERIFIED"
+    }
+  ],
+  "basins": [
+    {
+      "basin": {
+        "code": "song_hong",
+        "name": "Sông Hồng",
+        "description": "Lưu vực liên quốc gia, điểm dự báo đặt tại Việt Nam",
+        "countryCode": "VN",
+        "branches": [
+          {
+            "code": "song_hong",
+            "name": "Sông Hồng"
+          }
+        ],
+        "status": "ACTIVE"
+      },
+      "locations": [
+        {
+          "code": "son_tay",
+          "name": "Sơn Tây · đoạn sông mô hình",
+          "basinCode": "song_hong",
+          "riverBranchCode": "song_hong",
+          "referenceStationName": "Sơn Tây",
+          "requestedLatitude": 21.153991,
+          "requestedLongitude": 105.511923,
+          "provider": "OPEN_METEO_GLOFAS",
+          "modelVersion": "glofas_v4",
+          "status": "ACTIVE",
+          "gridVerificationStatus": "VERIFIED",
+          "verificationEvidence": [
+            "https://vjs.ac.vn/jse/article/download/16980/385020/411447",
+            "https://data.jrc.ec.europa.eu/dataset/68050d73-9c06-499c-a441-dc5053cb0c86"
+          ],
+          "grid": {
+            "id": "glofas_v4:21.175:105.525",
+            "latitude": 21.175,
+            "longitude": 105.525,
+            "upstreamAreaKm2": 136317.234375,
+            "verified": true
+          },
+          "reference": {
+            "forecastModelVersion": "glofas_v4",
+            "historyProduct": "consolidated_v4",
+            "gridId": "glofas_v4:21.175:105.525",
+            "startDate": "1997-01-01",
+            "endDate": "2012-12-31",
+            "method": "EMPIRICAL_DAILY_QUANTILE_LINEAR",
+            "historySha256": "6465b5c3069cb639de1df9ea36a738d89431100b6ce4e435615a0b37e0adcd75",
+            "p90M3s": 7815.28,
+            "p95M3s": 9884.53,
+            "p99M3s": 15119.64169999999,
+            "sampleCount": 5844,
+            "verifiedAt": "2026-11-29T03:45:25+00:00",
+            "baselinePeriodScope": "ALL_YEAR"
+          },
+          "isEnabled": true,
+          "thresholdStatus": "AVAILABLE"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "GEOGRAPHIC_REFERENCE_ONLY",
+    "NO_ADMINISTRATIVE_AREA_FLOOD_SIGNAL"
+  ]
+}

@@ -9,3 +9,13 @@
 # Local Python inference environment
 /.venv-inference/
 **/__pycache__/
+
+# Local GloFAS snapshot archive
+/FloodAI.Api/App_Data/flow-forecast-snapshots/
+/App_Data/flow-forecast-snapshots/
+/.direct-smoke/
+
+# Local multi-basin discovery and smoke artifacts
+/.glofas-maps/
+/.glofas-discovery/
+/.multi-basin-smoke/

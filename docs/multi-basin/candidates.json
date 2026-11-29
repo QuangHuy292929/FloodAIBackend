@@ -1,0 +1,42 @@
+[
+  {
+    "code": "son_tay",
+    "latitude": 21.153991,
+    "longitude": 105.511923,
+    "referenceAreaKm2": 143600,
+    "coordinateSource": "https://vjs.ac.vn/jse/article/download/16980/385020/411447",
+    "basinCode": "song_hong",
+    "riverBranchCode": "song_hong",
+    "referenceStationName": "Sơn Tây"
+  },
+  {
+    "code": "ta_lai",
+    "latitude": 11.376967,
+    "longitude": 107.361247,
+    "referenceAreaKm2": 10170,
+    "coordinateSource": "https://vjs.ac.vn/jse/article/download/16980/385020/411447",
+    "basinCode": "dong_nai",
+    "riverBranchCode": "dong_nai",
+    "referenceStationName": "Tà Lài"
+  },
+  {
+    "code": "cung_son",
+    "latitude": 13.04301,
+    "longitude": 108.999982,
+    "referenceAreaKm2": 12800,
+    "coordinateSource": "https://vjs.ac.vn/jse/article/download/16980/385020/411447",
+    "basinCode": "song_ba",
+    "riverBranchCode": "song_ba",
+    "referenceStationName": "Củng Sơn"
+  },
+  {
+    "code": "kim_long",
+    "latitude": 16.456,
+    "longitude": 107.563,
+    "referenceAreaKm2": null,
+    "coordinateSource": "https://openjicareport.jica.go.jp/pdf/1000051593.pdf",
+    "basinCode": "song_huong",
+    "riverBranchCode": "song_huong",
+    "referenceStationName": "Kim Long"
+  }
+]

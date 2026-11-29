@@ -68,6 +68,26 @@ Gọi `GET /api/v1/weather/forecast?areaId=1` để lấy 168 mốc theo giờ v
 
 Máy chạy backend cần kết nối HTTPS đến `api.open-meteo.com`. Cấu hình `Weather__BaseUrl` nếu cần trỏ đến một nguồn mô phỏng hợp đồng Open-Meteo trong kiểm thử. Khi trình bày dữ liệu, ghi nguồn Open-Meteo và nêu rõ dữ liệu đã được chuẩn hóa nếu có thay đổi khi hiển thị. [Tài liệu Open-Meteo](https://open-meteo.com/en/docs) · [Điều khoản và ghi công](https://open-meteo.com/en/pricing#faq)
 
+### Cache thời tiết
+
+Backend dùng `IMemoryCache` trong tiến trình .NET. Hai API dùng cache riêng theo khu vực và tọa độ đại diện. Khi nhiều request cùng cần làm mới một mục, chúng dùng chung kết quả của lần tải đó. Sau khi khởi động lại ứng dụng, cache sẽ được tạo lại theo nhu cầu. [Tài liệu IMemoryCache](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/memory?view=aspnetcore-10.0)
+
+| Cấu hình dưới `Weather:Cache` | Mặc định |
+| --- | --- |
+| `CurrentFreshFor` | 15 phút |
+| `CurrentMaxAge` | 1 giờ tuổi tối đa của bản thời tiết hiện tại |
+| `ForecastFreshFor` | 1 giờ |
+| `ForecastMaxAge` | 6 giờ tuổi tối đa, trong cùng ngày theo giờ Việt Nam |
+| `RetryAfterFailure` | 1 phút trước khi thử lại nhà cung cấp |
+
+Các mốc tuổi được tính từ lúc backend tải dữ liệu thành công. Đặt giá trị theo định dạng `hh:mm:ss` trong appsettings hoặc dùng biến môi trường, ví dụ `Weather__Cache__CurrentFreshFor=00:15:00`. API đánh dấu bản dùng lại sau lỗi bằng `isStale: true` và giữ `fetchedAt` gốc. Khi hết bản phù hợp, API trả `503`.
+
+## Danh mục thủy văn và nguồn quan trắc
+
+Áp dụng migration `AddHydrologyMetadata` trước khi khởi động bản backend này. Dùng `GET /api/v1/basins/{id}/branches` để lấy nhánh sông, rồi thêm `branchId` khi gọi danh sách trạm trong lưu vực. Trạm chưa phân nhánh vẫn có trong danh sách lưu vực. Thuộc tính `updateSourceStatus` cho biết trạm đã được liên kết với nguồn có khả năng cập nhật hay chưa.
+
+API quan trắc có thể lọc theo `sourceId` và `dataOrigin`. Mỗi điểm có xuất xứ, đơn vị nếu đã xác minh, trạng thái chất lượng, quy ước giờ theo nguồn và thời điểm nhập nếu biết. Xem chi tiết trong [hợp đồng API](docs/api-reference.md).
+
 ## Quan trắc Văn Úc
 
 - `GET /api/v1/stations/{id}/metrics` liệt kê các đại lượng có dữ liệu tại trạm. Đơn vị chưa xác minh có giá trị `null`.
@@ -160,7 +180,7 @@ Mỗi bài có tối đa 5 ảnh JPEG, PNG hoặc WebP, mỗi ảnh tối đa 5 
 
 ### Kiểm duyệt và báo cáo
 
-Bình luận được công khai ngay khi gửi vào bài đã xuất bản. Giới hạn tần suất ghi cộng đồng vẫn áp dụng. Sửa bình luận đang công khai giữ nguyên khả năng hiển thị. Sửa bình luận bị ẩn hoặc từ chối đưa nó về `PENDING` để Admin xem lại. Trong hồ sơ riêng, tác giả có thể xem `moderationReason` khi nội dung bị ẩn hoặc từ chối.
+Người dùng đã đăng nhập có thể đăng bình luận và thấy bình luận xuất hiện ngay dưới bài công khai. Sửa bình luận đang công khai giữ nguyên trạng thái. Người dùng có thể báo cáo bình luận. Nếu Admin đã ẩn hoặc từ chối bình luận, bản sửa chuyển sang `PENDING` để được xem lại. Giới hạn tần suất ghi cộng đồng vẫn áp dụng. Trong hồ sơ riêng, tác giả có thể xem `moderationReason` khi nội dung bị ẩn hoặc từ chối.
 
 | Endpoint Admin | Chức năng |
 | --- | --- |
@@ -168,10 +188,11 @@ Bình luận được công khai ngay khi gửi vào bài đã xuất bản. Gi�
 | `POST /api/v1/admin/posts/{id}/{decision}` | Duyệt, từ chối hoặc ẩn bài. |
 | `POST /api/v1/admin/comments/{id}/{decision}` | Duyệt, từ chối hoặc ẩn bình luận. |
 | `GET /api/v1/admin/content-reports` | Báo cáo chờ xử lý, ưu tiên nội dung có nhiều người báo cáo. Có thể lọc `postId` hoặc `commentId`. |
-| `POST /api/v1/admin/content-reports/{id}/resolve` | Gửi `{"resolution":"RESOLVED"}` hoặc `{"resolution":"DISMISSED"}`. |
+| `POST /api/v1/admin/content-reports/{id}/resolve` | Gửi `resolution` (`RESOLVED` hoặc `DISMISSED`) và `reason` (lý do xử lý). |
+| `GET /api/v1/admin/content-reports/history` | Lịch sử báo cáo đã xử lý. Lọc theo `reportId`, `resolution` và một trong hai tham số `postId`, `commentId`. |
 | `GET /api/v1/admin/moderation/history` | Nhật ký quyết định, có thể lọc `postId` hoặc `commentId`. |
 
-Dùng `approve`, `reject` hoặc `hide` cho `decision`. `reject` và `hide` cần JSON chứa `reason`. Báo cáo chỉ tạo việc cần xem xét. Admin quyết định ẩn dựa trên nội dung và lý do vi phạm.
+Dùng `approve`, `reject` hoặc `hide` cho `decision`. `reject` và `hide` cần JSON chứa `reason`. Báo cáo chỉ tạo việc cần xem xét. Admin quyết định ẩn dựa trên nội dung và lý do vi phạm. Áp dụng migration `AddContentReportResolutionDetails` trước khi dùng luồng báo cáo với bản backend này.
 
 ## Theo dõi cá nhân
 
@@ -195,7 +216,8 @@ Các API bên dưới cần Bearer token của tài khoản `ADMIN`. Áp dụng 
 
 | Endpoint | Chức năng |
 | --- | --- |
-| `GET`, `POST /api/v1/admin/catalog/{collection}`, `PUT /api/v1/admin/catalog/{collection}/{id}` | Liệt kê, thêm và cập nhật. Các collection là `basins`, `areas`, `stations`, `sources` và `metrics`. |
+| `GET`, `POST /api/v1/admin/catalog/{collection}`, `PUT /api/v1/admin/catalog/{collection}/{id}` | Liệt kê, thêm và cập nhật. Các collection là `basins`, `areas`, `branches`, `stations`, `sources` và `metrics`. |
+| `PUT /api/v1/admin/catalog/stations/{id}/hydrology-links` | Gán hoặc xóa liên kết nhánh sông và nguồn cập nhật của trạm. |
 | `GET /api/v1/admin/catalog/observations` | Đọc giá trị và metadata, lọc theo `stationId` hoặc `qualityStatus`. |
 | `PUT /api/v1/admin/catalog/observations/{id}/metadata` | Cập nhật `qualityStatus` và `availableAt`. |
 | `GET /api/v1/admin/catalog/actions` | Xem nhật ký, có thể lọc `resourceType` như `BASIN` hoặc `FORECAST_BUNDLE`. |
@@ -210,3 +232,7 @@ Khi cập nhật danh mục, gửi đầy đủ trường của đối tượng.
 Danh sách quan trắc và nhật ký nhận `page` và `pageSize`. Mỗi trang có tối đa 100 bản ghi. Chất lượng quan trắc gồm `SOURCE_UNVERIFIED`, `VALID`, `SUSPECT` và `INVALID`. Gửi `availableAt` theo ISO 8601 có múi giờ hoặc gửi `null` để xóa thời điểm. Giá trị và giờ gốc của nguồn được giữ nguyên. Dự báo lịch sử bỏ qua bản ghi `SUSPECT` và `INVALID` khi lấy đầu vào và thực đo để đối chiếu.
 
 Các thao tác bật hoặc tắt dùng JSON `{"isActive":false}` hoặc `{"isActive":true}`. Đăng ký lại giữ trạng thái của bộ mô hình và ngưỡng đã có. Q95 bằng 142 theo thang đo gốc trong manifest và giữ nguồn gốc để đối chiếu các đánh giá đã lưu.
+
+## Dự báo lưu lượng Vu Gia Thu Bồn
+
+GloFAS Direct cung cấp tám ngày dự báo cho Nông Sơn và Thành Mỹ qua GET /api/v1/flow-forecasts/{stationCode}. Xem hợp đồng API, cách chạy bộ nghiên cứu và hướng dẫn lưu snapshot trong [tài liệu GloFAS Direct](docs/flow-direct/README.md).

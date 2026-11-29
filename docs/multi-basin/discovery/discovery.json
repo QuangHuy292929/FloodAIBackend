@@ -1,0 +1,564 @@
+{
+  "maps": {
+    "ldd.nc": {
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v1.1.1_OS-LISFLOOD-v4.x/Catchments_morphology_and_river_network/ldd_repaired.nc",
+      "sha256": "c35340eacbbd62a2cd439821fca9b7423cb292d3e7692067b406e8ce41182124"
+    },
+    "uparea.nc": {
+      "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/v1.1.1_OS-LISFLOOD-v4.x/Catchments_morphology_and_river_network/upArea_repaired.nc",
+      "sha256": "5ce813ce1bed01eb132de2f47809d128732c7e5f730d7b7986feda3a5c6ef173"
+    }
+  },
+  "locations": [
+    {
+      "code": "son_tay",
+      "status": "ACTIVE",
+      "coordinateSource": "https://vjs.ac.vn/jse/article/download/16980/385020/411447",
+      "gridCandidates": [
+        {
+          "latitude": 21.175,
+          "longitude": 105.525,
+          "distanceKm": 2.701181336637228,
+          "upstreamAreaKm2": 136317.234375,
+          "downstream": [
+            21.175,
+            105.575
+          ],
+          "downstreamAreaKm2": 136432.25,
+          "traceAreaKm2": 136650.25735981355,
+          "traceCellCount": 4802,
+          "pass": true
+        },
+        {
+          "latitude": 21.125,
+          "longitude": 105.525,
+          "distanceKm": 3.4972823632326127,
+          "upstreamAreaKm2": 345.1310119628906,
+          "downstream": [
+            21.075,
+            105.525
+          ],
+          "downstreamAreaKm2": 431.4515380859375,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 21.175,
+          "longitude": 105.475,
+          "distanceKm": 4.4853651013635645,
+          "upstreamAreaKm2": 136288.5,
+          "downstream": [
+            21.175,
+            105.525
+          ],
+          "downstreamAreaKm2": 136317.234375,
+          "traceAreaKm2": 136621.43355124485,
+          "traceCellCount": 4801,
+          "pass": true
+        },
+        {
+          "latitude": 21.125,
+          "longitude": 105.475,
+          "distanceKm": 5.005307523750244,
+          "upstreamAreaKm2": 201.28233337402344,
+          "downstream": [
+            21.125,
+            105.525
+          ],
+          "downstreamAreaKm2": 345.1310119628906,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 21.175,
+          "longitude": 105.575,
+          "distanceKm": 6.94584670876871,
+          "upstreamAreaKm2": 136432.25,
+          "downstream": [
+            21.175,
+            105.625
+          ],
+          "downstreamAreaKm2": 136461.0,
+          "traceAreaKm2": 136765.59150335367,
+          "traceCellCount": 4806,
+          "pass": true
+        },
+        {
+          "latitude": 21.125,
+          "longitude": 105.575,
+          "distanceKm": 7.292420024689591,
+          "upstreamAreaKm2": 86.2733383178711,
+          "downstream": [
+            21.175,
+            105.575
+          ],
+          "downstreamAreaKm2": 136432.25,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        }
+      ],
+      "forecastRequest": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?latitude=21.175&longitude=105.525&cell_selection=nearest&timezone=GMT&daily=river_discharge&models=forecast_v4&forecast_days=8&past_days=0",
+        "fetched_at": "2026-11-29T03:45:22+00:00",
+        "body_sha256": "ca9bff59684c9169b787a4fc7caf0b2849c82b78174cadc45a7f402610e98ee9"
+      },
+      "providerReturned": [
+        21.175003,
+        105.525024
+      ],
+      "forecastCount": 8,
+      "historyRequest": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?latitude=21.175&longitude=105.525&cell_selection=nearest&timezone=GMT&daily=river_discharge&models=consolidated_v4&start_date=1997-01-01&end_date=2012-12-31",
+        "fetched_at": "2026-11-29T03:45:25+00:00",
+        "body_sha256": "c731e97725a42da30c6a3b8ac359f9c5187a50d90f501d236ba78b0db84df27e"
+      },
+      "historyChecks": {
+        "returned": [
+          21.175003,
+          105.525024
+        ],
+        "first": "1997-01-01",
+        "last": "2012-12-31",
+        "count": 5844,
+        "nonzeroFraction": 1.0,
+        "max": 26241.2
+      },
+      "testedGrid": {
+        "latitude": 21.175,
+        "longitude": 105.525,
+        "distanceKm": 2.701181336637228,
+        "upstreamAreaKm2": 136317.234375,
+        "downstream": [
+          21.175,
+          105.575
+        ],
+        "downstreamAreaKm2": 136432.25,
+        "traceAreaKm2": 136650.25735981355,
+        "traceCellCount": 4802,
+        "pass": true
+      },
+      "reason": "Eligible model reach; approved for forecast registry.",
+      "grid": {
+        "id": "glofas_v4:21.175:105.525",
+        "latitude": 21.175,
+        "longitude": 105.525,
+        "upstreamAreaKm2": 136317.234375
+      },
+      "reference": {
+        "forecastModelVersion": "glofas_v4",
+        "historyProduct": "consolidated_v4",
+        "gridId": "glofas_v4:21.175:105.525",
+        "startDate": "1997-01-01",
+        "endDate": "2012-12-31",
+        "method": "EMPIRICAL_DAILY_QUANTILE_LINEAR",
+        "historySha256": "6465b5c3069cb639de1df9ea36a738d89431100b6ce4e435615a0b37e0adcd75",
+        "p90M3s": 7815.28,
+        "p95M3s": 9884.53,
+        "p99M3s": 15119.64169999999,
+        "sampleCount": 5844,
+        "verifiedAt": "2026-11-29T03:45:25+00:00"
+      },
+      "basinCode": "song_hong",
+      "riverBranchCode": "song_hong",
+      "referenceStationName": "Sơn Tây"
+    },
+    {
+      "code": "ta_lai",
+      "status": "PENDING_VERIFICATION",
+      "coordinateSource": "https://vjs.ac.vn/jse/article/download/16980/385020/411447",
+      "gridCandidates": [
+        {
+          "latitude": 11.375,
+          "longitude": 107.375,
+          "distanceKm": 1.5150861973415817,
+          "upstreamAreaKm2": 9253.47265625,
+          "downstream": [
+            11.325,
+            107.375
+          ],
+          "downstreamAreaKm2": 9313.8515625,
+          "traceAreaKm2": 9289.842884219579,
+          "traceCellCount": 307,
+          "pass": true
+        },
+        {
+          "latitude": 11.375,
+          "longitude": 107.325,
+          "distanceKm": 3.9573372896503782,
+          "upstreamAreaKm2": 60.36787414550781,
+          "downstream": [
+            11.375,
+            107.375
+          ],
+          "downstreamAreaKm2": 9253.47265625,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 11.425,
+          "longitude": 107.375,
+          "distanceKm": 5.547453733502739,
+          "upstreamAreaKm2": 9162.919921875,
+          "downstream": [
+            11.375,
+            107.375
+          ],
+          "downstreamAreaKm2": 9253.47265625,
+          "traceAreaKm2": 9198.93180924468,
+          "traceCellCount": 304,
+          "pass": true
+        },
+        {
+          "latitude": 11.325,
+          "longitude": 107.375,
+          "distanceKm": 5.9697880674601365,
+          "upstreamAreaKm2": 9313.8515625,
+          "downstream": [
+            11.325,
+            107.325
+          ],
+          "downstreamAreaKm2": 9344.041015625,
+          "traceAreaKm2": 9350.460884921958,
+          "traceCellCount": 309,
+          "pass": true
+        },
+        {
+          "latitude": 11.425,
+          "longitude": 107.325,
+          "distanceKm": 6.643739546673689,
+          "upstreamAreaKm2": 30.17876434326172,
+          "downstream": [
+            11.425,
+            107.375
+          ],
+          "downstreamAreaKm2": 9162.919921875,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 11.375,
+          "longitude": 107.425,
+          "distanceKm": 6.953160539846151,
+          "upstreamAreaKm2": 30.183937072753906,
+          "downstream": [
+            11.425,
+            107.425
+          ],
+          "downstreamAreaKm2": 9102.5634765625,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 11.325,
+          "longitude": 107.325,
+          "distanceKm": 7.00024298214511,
+          "upstreamAreaKm2": 9344.041015625,
+          "downstream": [
+            11.275,
+            107.325
+          ],
+          "downstreamAreaKm2": 9404.4248046875,
+          "traceAreaKm2": 9380.769885273148,
+          "traceCellCount": 310,
+          "pass": true
+        }
+      ],
+      "forecastRequest": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?latitude=11.375&longitude=107.375&cell_selection=nearest&timezone=GMT&daily=river_discharge&models=forecast_v4&forecast_days=8&past_days=0",
+        "fetched_at": "2026-11-29T03:45:25+00:00",
+        "body_sha256": "fadc69bb867b1e0b8741842f95ab05e6ecccf1295e3d0c2f2ac1b72b75903bb9"
+      },
+      "providerReturned": [
+        11.375,
+        107.375
+      ],
+      "forecastCount": 8,
+      "historyRequest": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?latitude=11.375&longitude=107.375&cell_selection=nearest&timezone=GMT&daily=river_discharge&models=consolidated_v4&start_date=1997-01-01&end_date=2012-12-31",
+        "fetched_at": "2026-11-29T03:45:27+00:00",
+        "body_sha256": "3eb77fa3ae85f9ca30601b6a1880fcd661fee6baa822ce7c870ecc0602852722"
+      },
+      "historyChecks": {
+        "returned": [
+          11.375,
+          107.375
+        ],
+        "first": "1997-01-01",
+        "last": "2012-12-31",
+        "count": 5844,
+        "nonzeroFraction": 0.8593429158110883,
+        "max": 12.58
+      },
+      "testedGrid": {
+        "latitude": 11.375,
+        "longitude": 107.375,
+        "distanceKm": 1.5150861973415817,
+        "upstreamAreaKm2": 9253.47265625,
+        "downstream": [
+          11.325,
+          107.375
+        ],
+        "downstreamAreaKm2": 9313.8515625,
+        "traceAreaKm2": 9289.842884219579,
+        "traceCellCount": 307,
+        "pass": true
+      },
+      "reason": "History grid, coverage or minimum nonzero rate not verified",
+      "basinCode": "dong_nai",
+      "riverBranchCode": "dong_nai",
+      "referenceStationName": "Tà Lài"
+    },
+    {
+      "code": "cung_son",
+      "status": "ACTIVE",
+      "coordinateSource": "https://vjs.ac.vn/jse/article/download/16980/385020/411447",
+      "gridCandidates": [
+        {
+          "latitude": 13.025,
+          "longitude": 108.975,
+          "distanceKm": 3.3666081773114014,
+          "upstreamAreaKm2": 12426.8642578125,
+          "downstream": [
+            13.025,
+            109.025
+          ],
+          "downstreamAreaKm2": 12456.8662109375,
+          "traceAreaKm2": 12473.562133175337,
+          "traceCellCount": 415,
+          "pass": true
+        },
+        {
+          "latitude": 13.025,
+          "longitude": 109.025,
+          "distanceKm": 3.3697437388832436,
+          "upstreamAreaKm2": 12456.8662109375,
+          "downstream": [
+            13.025,
+            109.075
+          ],
+          "downstreamAreaKm2": 12816.8173828125,
+          "traceAreaKm2": 12503.677716557284,
+          "traceCellCount": 416,
+          "pass": true
+        },
+        {
+          "latitude": 13.075,
+          "longitude": 108.975,
+          "distanceKm": 4.469531956370707,
+          "upstreamAreaKm2": 29.995439529418945,
+          "downstream": [
+            13.075,
+            109.025
+          ],
+          "downstreamAreaKm2": 239.9219207763672,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 13.075,
+          "longitude": 109.025,
+          "distanceKm": 4.471894246873665,
+          "upstreamAreaKm2": 239.9219207763672,
+          "downstream": [
+            13.025,
+            109.075
+          ],
+          "downstreamAreaKm2": 12816.8173828125,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        }
+      ],
+      "forecastRequest": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?latitude=13.025&longitude=108.975&cell_selection=nearest&timezone=GMT&daily=river_discharge&models=forecast_v4&forecast_days=8&past_days=0",
+        "fetched_at": "2026-11-29T03:45:27+00:00",
+        "body_sha256": "669c1a6b8ccd0a0fb0d21a6eaff6d9766984ff757bce8747e40a6873e364faa2"
+      },
+      "providerReturned": [
+        13.025002,
+        108.975006
+      ],
+      "forecastCount": 8,
+      "historyRequest": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?latitude=13.025&longitude=108.975&cell_selection=nearest&timezone=GMT&daily=river_discharge&models=consolidated_v4&start_date=1997-01-01&end_date=2012-12-31",
+        "fetched_at": "2026-11-29T03:45:29+00:00",
+        "body_sha256": "ab342dbe5b3828b49346a8d1a3904cdcfd65801997bb34323ba4ae73afe2cd3a"
+      },
+      "historyChecks": {
+        "returned": [
+          13.025002,
+          108.975006
+        ],
+        "first": "1997-01-01",
+        "last": "2012-12-31",
+        "count": 5844,
+        "nonzeroFraction": 1.0,
+        "max": 3039.89
+      },
+      "testedGrid": {
+        "latitude": 13.025,
+        "longitude": 108.975,
+        "distanceKm": 3.3666081773114014,
+        "upstreamAreaKm2": 12426.8642578125,
+        "downstream": [
+          13.025,
+          109.025
+        ],
+        "downstreamAreaKm2": 12456.8662109375,
+        "traceAreaKm2": 12473.562133175337,
+        "traceCellCount": 415,
+        "pass": true
+      },
+      "reason": "Eligible model reach; approved for forecast registry.",
+      "grid": {
+        "id": "glofas_v4:13.025:108.975",
+        "latitude": 13.025,
+        "longitude": 108.975,
+        "upstreamAreaKm2": 12426.8642578125
+      },
+      "reference": {
+        "forecastModelVersion": "glofas_v4",
+        "historyProduct": "consolidated_v4",
+        "gridId": "glofas_v4:13.025:108.975",
+        "startDate": "1997-01-01",
+        "endDate": "2012-12-31",
+        "method": "EMPIRICAL_DAILY_QUANTILE_LINEAR",
+        "historySha256": "6d150d1648ecc6811171a2ed612e0ff9f24aa9de20d3ad96775273d88b7f6fbc",
+        "p90M3s": 523.81,
+        "p95M3s": 761.08,
+        "p99M3s": 1573.4924999999978,
+        "sampleCount": 5844,
+        "verifiedAt": "2026-11-29T03:45:29+00:00"
+      },
+      "basinCode": "song_ba",
+      "riverBranchCode": "song_ba",
+      "referenceStationName": "Củng Sơn"
+    },
+    {
+      "code": "kim_long",
+      "status": "PENDING_VERIFICATION",
+      "coordinateSource": "https://openjicareport.jica.go.jp/pdf/1000051593.pdf",
+      "gridCandidates": [
+        {
+          "latitude": 16.475,
+          "longitude": 107.575,
+          "distanceKm": 2.47004228588512,
+          "upstreamAreaKm2": 1656.435546875,
+          "downstream": [
+            16.525,
+            107.575
+          ],
+          "downstreamAreaKm2": 2572.703369140625,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 16.425,
+          "longitude": 107.575,
+          "distanceKm": 3.676915243660756,
+          "upstreamAreaKm2": 1538.2637939453125,
+          "downstream": [
+            16.425,
+            107.525
+          ],
+          "downstreamAreaKm2": 1626.8944091796875,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 16.475,
+          "longitude": 107.525,
+          "distanceKm": 4.569997341439765,
+          "upstreamAreaKm2": 59.08212661743164,
+          "downstream": [
+            16.425,
+            107.525
+          ],
+          "downstreamAreaKm2": 1626.8944091796875,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 16.425,
+          "longitude": 107.525,
+          "distanceKm": 5.3201007993994605,
+          "upstreamAreaKm2": 1626.8944091796875,
+          "downstream": [
+            16.475,
+            107.575
+          ],
+          "downstreamAreaKm2": 1656.435546875,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 16.475,
+          "longitude": 107.625,
+          "distanceKm": 6.941036208776876,
+          "upstreamAreaKm2": 29.54106330871582,
+          "downstream": [
+            16.425,
+            107.675
+          ],
+          "downstreamAreaKm2": 118.17910766601562,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 16.425,
+          "longitude": 107.625,
+          "distanceKm": 7.456311451820928,
+          "upstreamAreaKm2": 29.54848861694336,
+          "downstream": [
+            16.425,
+            107.675
+          ],
+          "downstreamAreaKm2": 118.17910766601562,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        },
+        {
+          "latitude": 16.525,
+          "longitude": 107.575,
+          "distanceKm": 7.7784415022595335,
+          "upstreamAreaKm2": 2572.703369140625,
+          "downstream": [
+            16.575,
+            107.625
+          ],
+          "downstreamAreaKm2": 4728.9111328125,
+          "traceAreaKm2": null,
+          "traceCellCount": null,
+          "pass": false
+        }
+      ],
+      "forecastRequest": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?latitude=16.456&longitude=107.563&cell_selection=nearest&timezone=GMT&daily=river_discharge&models=forecast_v4&forecast_days=8&past_days=0",
+        "fetched_at": "2026-11-29T03:45:29+00:00",
+        "body_sha256": "5217cef441726842f35af1905b8ffb764a467a519ab8dd69d707e7141a71974c"
+      },
+      "providerReturned": [
+        16.475006,
+        107.57501
+      ],
+      "forecastCount": 8,
+      "reason": "No reach met independent area, downstream and network-trace checks.",
+      "basinCode": "song_huong",
+      "riverBranchCode": "song_huong",
+      "referenceStationName": "Kim Long"
+    }
+  ]
+}

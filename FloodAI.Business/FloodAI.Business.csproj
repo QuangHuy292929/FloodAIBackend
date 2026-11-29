@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <EmbeddedResource Include="Forecasting/forecast-locations.json" LogicalName="FloodAI.FlowRegistry" />
     <ProjectReference Include="..\FloodAI.DataAccess\FloodAI.DataAccess.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>

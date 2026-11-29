@@ -24,7 +24,7 @@ Lỗi thường theo `ProblemDetails` với `status`, `title`, `detail` nếu c�
 
 ## Thời tiết hiện tại
 
-`GET /api/v1/weather/current?areaId=1` công khai và trả `200` cho khu vực hoạt động có tọa độ. Lấy ID từ `GET /api/v1/areas?hasWeatherLocation=true`. Thiếu hoặc sai `areaId` trả `400`. Khu vực không tồn tại hoặc bị tắt trả `404`. Khu vực chưa có tọa độ trả `422`. Khi Open-Meteo lỗi, quá thời gian chờ hoặc không trả được dữ liệu hợp lệ, API trả `503`.
+`GET /api/v1/weather/current?areaId=1` công khai và trả `200` cho khu vực hoạt động có tọa độ. Lấy ID từ `GET /api/v1/areas?hasWeatherLocation=true`. Thiếu hoặc sai `areaId` trả `400`. Khu vực không tồn tại hoặc bị tắt trả `404`. Khu vực chưa có tọa độ trả `422`. Khi Open-Meteo lỗi, quá thời gian chờ hoặc không trả được dữ liệu hợp lệ, API dùng bản cache còn trong giới hạn. Nếu hết bản phù hợp, API trả `503`.
 
 Ví dụ phản hồi cho Hải Phòng.
 
@@ -48,7 +48,8 @@ Ví dụ phản hồi cho Hải Phòng.
   "windSpeedKmh": 3.1,
   "windDirectionDegrees": 62,
   "weatherCode": 2,
-  "isDay": false
+  "isDay": false,
+  "isStale": false
 }
 ```
 
@@ -62,7 +63,7 @@ Ví dụ phản hồi cho Hải Phòng.
 
 | Phần phản hồi | Trường |
 | --- | --- |
-| Thông tin khu vực và nguồn | `areaId, areaName, latitude, longitude, source, sourceUrl, dataOrigin, timeZone, fetchedAt` |
+| Thông tin khu vực và nguồn | `areaId, areaName, latitude, longitude, source, sourceUrl, dataOrigin, timeZone, fetchedAt, isStale` |
 | `hourly` | 168 mốc gồm `validAt, temperatureC, relativeHumidityPercent, precipitationMm, precipitationProbabilityPercent, windSpeedKmh, weatherCode` |
 | `daily` | 7 ngày gồm `date, minTemperatureC, maxTemperatureC, precipitationMm, maxPrecipitationProbabilityPercent, weatherCode` |
 
@@ -84,6 +85,16 @@ Ví dụ một phần tử của `hourly`.
 }
 ```
 
+### Trạng thái cache của hai API Weather
+
+Phản hồi `200` của cả hai API luôn có `isStale`. Giá trị `false` gồm dữ liệu vừa tải hoặc bản cache còn thời hạn sử dụng bình thường. Giá trị `true` báo backend đã dùng bản cũ vì lần tải mới thất bại và bản cũ còn trong giới hạn tuổi. Khi đó, hiện **Dữ liệu cập nhật lần cuối** cùng `fetchedAt` gốc. Trạng thái này độc lập với `validAt` của nhà cung cấp.
+
+Dự báo chỉ dùng bản cache khớp với ngày hiện tại ở Việt Nam. Khi tọa độ khu vực đổi, backend dùng tọa độ mới để tra cache. Nếu trả `503`, hiển thị trạng thái tạm thời không lấy được thời tiết và cho phép người dùng thử lại sau. Backend chờ theo `Weather:Cache:RetryAfterFailure` giữa các lần thử lại cho cùng mục cache.
+
+## Dự báo lưu lượng Vu Gia Thu Bồn
+
+Gọi GET /api/v1/flow-forecasts/nong_son hoặc GET /api/v1/flow-forecasts/thanh_my để lấy 8 ngày lưu lượng GloFAS v4. API công khai nhận mã điểm cố định, trả m³/s, ngày GMT, tín hiệu phân vị, giờ tải và mã snapshot. Trường officialAlertLevel có giá trị null. Mã 404 chỉ mã điểm không hỗ trợ. Mã 503 thể hiện dữ liệu hoặc lưu trữ tạm thời không khả dụng. [Hợp đồng và ví dụ thực tế](flow-direct/README.md)
+
 ## Danh mục, quan trắc và dự báo
 
 Tất cả endpoint trong mục này công khai.
@@ -91,16 +102,20 @@ Tất cả endpoint trong mục này công khai.
 | Endpoint | Kết quả |
 | --- | --- |
 | `GET /basins` | `200` mảng lưu vực hoạt động gồm `id, code, name, description`. |
-| `GET /basins/{id}/stations` | `200` mảng trạm gồm `id, code, name, type, latitude, longitude`. Tọa độ có thể là `null`. |
+| `GET /basins/{id}/branches` | `200` mảng nhánh sông `id, basinId, code, name` của lưu vực đang hoạt động. |
+| `GET /basins/{id}/stations` | `200` mảng trạm gồm `id, code, name, type, latitude, longitude, riverBranchId, updateSourceStatus`. Có thể lọc theo `branchId`. |
 | `GET /stations/{id}/metrics` | `200` mảng `code, name, quantityType, unit`. Đơn vị của bộ demo có thể là `null`. |
-| `GET /stations/{id}/observations` | `200` trang quan trắc. Gửi `metric, from, to` và tùy chọn `page, pageSize`. |
+| `GET /stations/{id}/observations` | `200` trang quan trắc. Gửi `metric, from, to` và tùy chọn `page, pageSize, sourceId, dataOrigin`. |
 | `GET /stations/{id}/models` | `200` mảng `version, horizonHours` của mô hình đang bật. Mảng rỗng nếu trạm chưa có mô hình hoạt động. |
 | `POST /forecasts/historical` | `200` lượt dự báo mới. Gửi `stationId, issueTimeLocal`. |
 
 Ví dụ quan trắc: `GET /api/v1/stations/1/observations?metric=water_level&from=2021-01-01&to=2021-01-02&pageSize=1`.
 
 - `from` bao gồm, `to` loại trừ. Dùng ngày ISO hoặc giờ ISO theo dữ liệu nguồn. Các mốc như `2021-01-01T08:00:00` đi dưới dạng chuỗi, giữ nguyên giá trị đồng hồ và bỏ qua chuyển đổi múi giờ của trình duyệt.
-- Mỗi phần tử quan trắc gồm `timestampLocal, valueRaw, qualityStatus, availableAt, source`. `source` gồm `id, name, url`. `availableAt` và `source.url` có thể là `null`. Quan trắc demo có `qualityStatus = SOURCE_UNVERIFIED`. Ví dụ điểm đầu của mực nước Trung Trang có `timestampLocal = 2021-01-01T00:00:00` và `valueRaw = -7`. Giữ dấu và giá trị gốc để vẽ.
+- Mỗi điểm gồm `timestampLocal, valueRaw, qualityStatus, availableAt, source, dataOrigin, unit, unitStatus, ingestedAt`. `source` gồm `id, name, url, sourceType, timeBasis`. Có thể lọc `dataOrigin` theo `OBSERVED` (thực đo), `ESTIMATED` (ước tính hoặc nội suy), `UNCLASSIFIED` (chưa phân loại) hoặc `SYNTHETIC` (mô phỏng, chỉ trả khi yêu cầu rõ). Mốc thiếu không tạo điểm giá trị 0.
+- `unitStatus=UNVERIFIED` khi `unit=null`. Đơn vị trong danh sách đại lượng chỉ được điền khi các điểm của đại lượng ở trạm có cùng đơn vị đã xác minh. `availableAt` và `ingestedAt` là thời điểm có offset nếu biết. Quan trắc Văn Úc có xuất xứ `OBSERVED`, trạng thái `SOURCE_UNVERIFIED`, giữ số và giờ nguồn.
+- `source.timeBasis` gồm `SOURCE_LOCAL_UNVERIFIED`, `VIETNAM_LOCAL` hoặc `UTC`. Khi truy vấn có nhiều quy ước giờ, `timeBasis` cấp trang là `PER_SOURCE`. Bộ lọc khoảng thời gian áp dụng lên đồng hồ của từng nguồn. Khi vẽ biểu đồ, dùng `sourceId` để lấy từng chuỗi và đọc `source.timeBasis` trước khi so sánh giờ.
+- `updateSourceStatus=CONFIGURED` nghĩa là trạm có liên kết tới nguồn đang hoạt động và hỗ trợ cập nhật. `NOT_CONNECTED` nghĩa là chưa có cấu hình như vậy. Trạng thái cấu hình không xác nhận đã nhận được số liệu mới.
 - Nút dự báo dùng mốc đầu giờ giữa 2021 và 2022 theo dữ liệu nguồn, định dạng chính xác `YYYY-MM-DDTHH:mm:ss` với phút và giây đều bằng 0. Gửi chuỗi như `2022-10-15T12:00:00`, không gắn `Z` hoặc offset. Backend cần 48 mốc liên tiếp cho mực nước và lưu lượng Trung Trang cùng mực nước Hòn Dấu.
 - Phản hồi dự báo gồm `runId, stationId, issueTimeLocal, timeBasis, modelVersion, modelBundleHash, inputHash, sourceName, dataQualityStatus, unitStatus, thresholdType, thresholdSource, thresholdValueRaw, predictions`. Mỗi phần tử `predictions` gồm `horizonHours, targetTimeLocal, predictedWaterLevelRaw, observedWaterLevelRaw, warningStatus`. Thực đo có thể là `null`. `warningStatus` có giá trị `NORMAL` hoặc `THRESHOLD_EXCEEDED` khi dự báo lớn hơn hoặc bằng Q95. Chú thích giao diện là **so với ngưỡng nghiên cứu**.
 - API gọi worker cho từng request hợp lệ. Nếu worker không hoạt động, yêu cầu trả `503` kể cả với thời điểm từng chạy.
@@ -170,7 +185,7 @@ Authorization: Bearer <accessToken>
 - `GET /api/v1/areas?search=hai%20phong&hasWeatherLocation=true` tìm khu vực có tọa độ Weather. `search` tìm theo tên hoặc mã, tối đa 100 ký tự, hỗ trợ có dấu hoặc không dấu. Với danh sách khu vực cộng đồng, bỏ bộ lọc tọa độ. `weatherLatitude` và `weatherLongitude` cùng là `null` khi chưa cấu hình.
 - `postType` và bộ lọc `type` nhận `FLOOD_REPORT, WEATHER_UPDATE, DISCUSSION, OTHER`. Tiêu đề tối đa 160 ký tự, nội dung bài 5.000, bình luận 2.000, lý do báo cáo 1.000.
 - `observedAt` và `from/to` của **cộng đồng** dùng ISO có offset, ví dụ `2022-10-15T12:00:00+07:00`. Khi đưa offset vào query string, dùng `URLSearchParams` để mã hóa dấu `+`. Bộ lọc bảng tin chạy trên `publishedAt`, bao gồm `from` và loại trừ `to`.
-- Bài mới hoặc sửa có trạng thái `PENDING`. Danh sách công khai chỉ thấy nội dung `APPROVED` đã xuất bản. Tác giả đọc trạng thái, `moderationReason` và `rejectionReason` qua `/me`. Bình luận thông thường hiển thị ngay và sửa bình luận đang công khai vẫn hiển thị. Sửa bình luận `HIDDEN` hoặc `REJECTED` chuyển về `PENDING`.
+- Bài mới hoặc sửa có trạng thái `PENDING`. Danh sách công khai chỉ thấy nội dung `APPROVED` đã xuất bản. Tác giả đọc trạng thái, `moderationReason` và `rejectionReason` qua `/me`. Bình luận mới hiển thị ngay dưới bài công khai. Sửa bình luận `APPROVED` giữ nguyên trạng thái. Bản sửa bình luận `HIDDEN` hoặc `REJECTED` chuyển sang `PENDING` để Admin xem lại.
 - Đối tượng bài gồm `id, areaId, stationId, author, title, content, postType, observedAt, moderationStatus, publishedAt, moderationReason, rejectionReason, media`. Bình luận gồm `id, postId, author, content, moderationStatus, createdAt, publishedAt, moderationReason, rejectionReason`. `author` gồm `id, displayName`.
 - Tối đa 5 ảnh mỗi bài, 5 MiB mỗi ảnh, định dạng JPEG, PNG hoặc WebP. Dùng `FormData` và để trình duyệt đặt header multipart. Với ảnh cần Bearer token, dùng `fetch` lấy blob để hiển thị.
 
@@ -198,10 +213,22 @@ Tất cả endpoint cần ADMIN.
 | `POST /admin/posts/{id}/{decision}` | `204` sau khi xử lý. `decision` gồm `approve, reject, hide`. |
 | `POST /admin/comments/{id}/{decision}` | `204` sau khi xử lý. Cùng quy tắc như quyết định cho bài. |
 | `GET /admin/content-reports` | `200` danh sách báo cáo chờ, có `pendingReporterCount` để hiển thị số người báo cáo khác nhau. |
-| `POST /admin/content-reports/{id}/resolve` | `{ resolution: "RESOLVED" }` hoặc `"DISMISSED"` → `204`. |
+| `POST /admin/content-reports/{id}/resolve` | `{ resolution, reason }` → `204`. Nhận `RESOLVED` hoặc `DISMISSED`. |
+| `GET /admin/content-reports/history` | `200` trang báo cáo đã xử lý, mới nhất trước. Lọc `reportId`, `resolution` và một trong hai tham số `postId`, `commentId`. |
 | `GET /admin/moderation/history` | `200` trang nhật ký có `adminId, postId, commentId, action, reason, createdAt`. |
 
 `reject` và `hide` cần body `{ reason }`, `approve` có thể gửi body rỗng. Các danh sách nhận `page, pageSize`. Báo cáo và nhật ký nhận tối đa một bộ lọc trong `postId, commentId`. Việc gửi hoặc xử lý báo cáo không tự ẩn nội dung. Admin dùng quyết định `hide` khi cần.
+
+Khi xử lý báo cáo, `reason` là lý do của Admin, bắt buộc và tối đa 1.000 ký tự. Yêu cầu dùng ID báo cáo trong hàng đợi. Báo cáo đã xử lý trả `409` nếu gửi lại quyết định. Ví dụ body.
+
+```json
+{
+  "resolution": "DISMISSED",
+  "reason": "Đã kiểm tra nội dung và không thấy vi phạm."
+}
+```
+
+Lịch sử gồm `id, reporterId, postId, commentId, parentPostId, reportReason, resolution, resolutionReason, resolvedById, resolvedAt`. `reportReason` là lý do của người báo cáo. `resolutionReason` và `resolvedAt` có thể là `null` với báo cáo đã xử lý từ trước khi có migration. Dùng `resolvedAt` để hiển thị thời điểm xử lý. Các bản ghi chưa biết thời điểm được xếp sau các bản ghi có thời điểm.
 
 ## Quản trị danh mục
 
@@ -211,8 +238,9 @@ Tất cả endpoint cần ADMIN. Với mỗi nhóm dưới đây, dùng `GET /ad
 | --- | --- |
 | `basins` | `code, name, description?, isActive` |
 | `areas` | `code, name, level, parentId?, isActive` |
+| `branches` | `code, name, basinId`. Mã nhánh duy nhất trong mỗi lưu vực. |
 | `stations` | `code, name, type, basinId, areaId, latitude?, longitude?` |
-| `sources` | `name, sourceType, url?, isActive`. Phản hồi trả `status` là `ACTIVE` hoặc `INACTIVE`. |
+| `sources` | `name, sourceType, url?, isActive, timeBasis?, supportsUpdates?`. Phản hồi trả `status` là `ACTIVE` hoặc `INACTIVE`. Nguồn CSV lịch sử không gắn cờ cập nhật. |
 | `metrics` | `code, name, quantityType` |
 
 Mã danh mục, lưu vực của trạm, tên và loại nguồn, loại đại lượng của metric là các khóa ổn định khi sửa. Trường có dấu `?` là tùy chọn. Trạng thái lưu vực, khu vực và nguồn có thể được cập nhật qua `isActive`.
@@ -220,6 +248,7 @@ Mã danh mục, lưu vực của trạm, tên và loại nguồn, loại đại 
 | Endpoint | Body và kết quả |
 | --- | --- |
 | `PUT /admin/catalog/areas/{id}/weather-location` | `{ latitude, longitude }` → `200` khu vực. Gửi đủ hai trường, theo phạm vi −90…90 và −180…180, hoặc đặt cả hai thành `null` để xóa tọa độ. |
+| `PUT /admin/catalog/stations/{id}/hydrology-links` | `{ riverBranchId, updateSourceId }` → `200`. Gửi cả hai trường, đặt `null` để bỏ liên kết. Nhánh phải cùng lưu vực, nguồn phải hoạt động và hỗ trợ cập nhật. |
 | `GET /admin/catalog/observations` | `200` trang quan trắc, có bộ lọc `stationId, qualityStatus, page, pageSize`. |
 | `PUT /admin/catalog/observations/{id}/metadata` | `{ qualityStatus, availableAt }` → `200`. Dùng ISO có offset hoặc `null` để xóa `availableAt`. Các trạng thái gồm `SOURCE_UNVERIFIED, VALID, SUSPECT, INVALID`. |
 | `GET /admin/catalog/actions` | `200` trang nhật ký gồm `id, adminId, action, resourceType, resourceKey, createdAt`. Lọc `resourceType, page, pageSize`. |

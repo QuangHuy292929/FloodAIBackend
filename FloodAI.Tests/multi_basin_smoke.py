@@ -33,12 +33,12 @@ def read(base, path, expected=200):
 
 
 @contextmanager
-def app(dll, output, name, provider):
+def app(dll, output, name, provider, environment="Development"):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1",0))
         port=sock.getsockname()[1]
     base=f"http://127.0.0.1:{port}"
-    env={**os.environ,"ASPNETCORE_ENVIRONMENT":"Development","DOTNET_ENVIRONMENT":"Development",
+    env={**os.environ,"ASPNETCORE_ENVIRONMENT":environment,"DOTNET_ENVIRONMENT":environment,
         "FlowForecast__BaseUrl":provider,"FlowForecast__PrefetchEnabled":"false",
         "FlowForecast__SnapshotRoot":str(output/(name+"-snapshots"))}
     with (output/(name+".log")).open("wb") as log:

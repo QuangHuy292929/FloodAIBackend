@@ -68,6 +68,36 @@ Gọi `GET /api/v1/weather/forecast?areaId=1` để lấy 168 mốc theo giờ v
 
 Máy chạy backend cần kết nối HTTPS đến `api.open-meteo.com`. Cấu hình `Weather__BaseUrl` nếu cần trỏ đến một nguồn mô phỏng hợp đồng Open-Meteo trong kiểm thử. Khi trình bày dữ liệu, ghi nguồn Open-Meteo và nêu rõ dữ liệu đã được chuẩn hóa nếu có thay đổi khi hiển thị. [Tài liệu Open-Meteo](https://open-meteo.com/en/docs) · [Điều khoản và ghi công](https://open-meteo.com/en/pricing#faq)
 
+### Mô phỏng mưa lớn trong Development
+
+Từ thư mục backend, bật mô phỏng cho các khu vực gắn với điểm dự báo đang hoạt động.
+
+```powershell
+$env:Weather__Simulation__ForecastAreasHeavyRain = 'true'
+dotnet run --project FloodAI.Api --launch-profile http
+```
+
+| Điểm dự báo | Khu vực dùng trên API thời tiết | Mã khu vực |
+| --- | --- | --- |
+| Nông Sơn, Thành Mỹ | Đà Nẵng | `da_nang` |
+| Sơn Tây | Hà Nội | `ha_noi` |
+| Củng Sơn | Đắk Lắk | `dak_lak` |
+
+Có thể bật thêm Hải Phòng bằng `$env:Weather__Simulation__HaiPhongHeavyRain = 'true'` trước khi chạy backend. Hải Phòng cần tọa độ thời tiết đã cấu hình. Với các khu vực gắn với điểm dự báo, backend ưu tiên tọa độ thời tiết đã cấu hình và dùng tọa độ ô GloFAS đã xác minh của một điểm trong lưu vực khi danh mục còn thiếu. Tọa độ thay thế chỉ phục vụ mô phỏng.
+
+Lấy ID từ `GET /api/v1/areas?hasWeatherLocation=true` rồi gọi `GET /api/v1/weather/current?areaId=<id>` hoặc `GET /api/v1/weather/forecast?areaId=<id>`. Phản hồi mô phỏng có `dataOrigin` bằng `SIMULATED`, `source` bằng `Dữ liệu mô phỏng` và `sourceUrl` rỗng. Flutter có thể dùng các trường này để hiển thị nhãn và ẩn liên kết nguồn.
+
+Mỗi lần khởi động backend để test, hệ thống tạo một bộ lượng mưa ngẫu nhiên cho từng khu vực được bật. Cùng một lần chạy, hai API thời tiết dùng chung bộ số của khu vực. Khởi động lại backend để lấy bộ số mới.
+
+Mưa kéo dài 4 giờ liên tiếp, từ 13:00 đến 17:00 theo giờ Việt Nam. Các mốc 14:00 và 17:00 có lượng mưa từ 20 đến 35 mm trong giờ vừa qua. Hai mốc giữa có từ 30 đến 50 mm mỗi giờ. Tổng đợt mưa từ 100 đến 170 mm. Từ 17:00, chuỗi dự báo chuyển đợt mưa sang ngày mai để còn hiển thị trong các giờ sắp tới. API thời tiết hiện tại trả lượng mưa theo khoảng 15 phút. Mô phỏng thời tiết chạy trong Development, độc lập với dự báo lưu lượng GloFAS.
+
+Để tắt mô phỏng, dừng backend, gỡ biến môi trường đã bật và khởi động lại.
+
+```powershell
+Remove-Item Env:Weather__Simulation__ForecastAreasHeavyRain -ErrorAction SilentlyContinue
+Remove-Item Env:Weather__Simulation__HaiPhongHeavyRain -ErrorAction SilentlyContinue
+```
+
 ### Cache thời tiết
 
 Backend dùng `IMemoryCache` trong tiến trình .NET. Hai API dùng cache riêng theo khu vực và tọa độ đại diện. Khi nhiều request cùng cần làm mới một mục, chúng dùng chung kết quả của lần tải đó. Sau khi khởi động lại ứng dụng, cache sẽ được tạo lại theo nhu cầu. [Tài liệu IMemoryCache](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/memory?view=aspnetcore-10.0)

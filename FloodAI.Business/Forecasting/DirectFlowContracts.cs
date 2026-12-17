@@ -31,7 +31,7 @@ public sealed record DirectFlowForecast(string StationCode, string StationName, 
     DateTimeOffset FetchedAt, FlowProviderUpdate ProviderUpdate, string SnapshotId,
     IReadOnlyList<FlowForecastDay> Predictions, IReadOnlyList<string> Limitations)
 {
-    public FlowSourceDetails SourceDetails => new("OPEN_METEO", "GLOFAS");
+    public FlowSourceDetails SourceDetails => new(Source == GlofasDataProvider.LisfloodSource ? "LISFLOOD_LOCAL" : "OPEN_METEO", "GLOFAS");
     public FlowForecastSummary? Summary { get; init; }
     public IReadOnlyList<FlowDailyForecast>? DailyForecasts { get; init; }
     public FlowForecastQuality? DataQuality { get; init; }

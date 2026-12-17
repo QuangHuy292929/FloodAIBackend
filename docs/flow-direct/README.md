@@ -2,6 +2,8 @@
 
 Xem [Forecast API v2](forecast-v2.md) để tích hợp các trường xu hướng, revision và chất lượng dữ liệu mới.
 
+> **Engine LISFLOOD (tuỳ chọn):** đặt `FlowForecast:Engine=LISFLOOD` và `FlowForecast:LisfloodBaseUrl` để dùng LISFLOOD cục bộ với forcing dự báo mưa thay Open-Meteo. Hợp đồng API không đổi. Xem `../ml/lisflood_glofas/README.md`.
+
 FloodAI cung cấp dự báo ngày từ Open-Meteo cho hai ô lưới đại diện ở Vu Gia–Thu Bồn. Mỗi giá trị là lưu lượng của đoạn sông trên lưới GloFAS. Tín hiệu dòng chảy cao dựa trên phân vị lịch sử của đúng ô lưới. Chưa có phép chuyển đổi Q–H đã xác minh hoặc đánh giá kỹ năng vận hành độc lập.
 
 ## API dành cho ứng dụng

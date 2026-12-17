@@ -55,7 +55,8 @@ public sealed class FlowForecastSnapshotStore(string root)
                 || snapshot.Grid?.Id != station.VerifiedGrid.Id || snapshot.ModelVersion != station.ModelVersion
                 || !(Math.Abs(snapshot.Grid.Latitude - station.VerifiedGrid.Latitude) < .002)
                 || !(Math.Abs(snapshot.Grid.Longitude - station.VerifiedGrid.Longitude) < .002)
-                || snapshot.Source != station.Provider || snapshot.SourceProduct != GlofasDataProvider.ForecastProduct
+                || !((snapshot.Source == station.Provider && snapshot.SourceProduct == GlofasDataProvider.ForecastProduct)
+                    || (snapshot.Source == GlofasDataProvider.LisfloodSource && snapshot.SourceProduct == GlofasDataProvider.LisfloodProduct))
                 || snapshot.DischargeUnit != "m3/s" || snapshot.DayBasis != "GMT_PROVIDER_DAILY_LABEL"
                 || snapshot.Limitations is null
                 || !ForecastDataQualityEvaluator.Complete(snapshot.Predictions, bucket)) return null;

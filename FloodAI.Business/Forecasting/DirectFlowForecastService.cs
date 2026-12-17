@@ -158,13 +158,18 @@ public sealed class DirectFlowForecastService(IHttpClientFactory clients, TimePr
             _ => new FlowProviderUpdate("MODEL_LEVEL_METADATA", after.InitializedAt, after.AvailableAt, after.ModifiedAt)
         };
         var id = $"{fetchedAt:yyyyMMddTHHmmssfffffffZ}-{Guid.NewGuid():N}";
+        var local = options.UsesLisflood;
         var result = new DirectFlowForecast(station.Code, station.Name, station.BasinCode,
-            station.RiverBranchCode, station.Provider, GlofasDataProvider.ForecastProduct,
-            "https://open-meteo.com/en/docs/flood-api", station.ModelVersion, "m3/s",
+            station.RiverBranchCode, local ? GlofasDataProvider.LisfloodSource : station.Provider,
+            local ? GlofasDataProvider.LisfloodProduct : GlofasDataProvider.ForecastProduct,
+            local ? "https://github.com/ec-jrc/lisflood-code" : "https://open-meteo.com/en/docs/flood-api",
+            station.ModelVersion, "m3/s",
             "GMT_PROVIDER_DAILY_LABEL", station.VerifiedGrid, station.Reference!, fetchedAt, update, id, predictions,
             ["MODEL_GRID_REFERENCE", "MODEL_MINOR_VERSION_UNAVAILABLE", "SERIES_ISSUE_TIME_UNAVAILABLE",
              "RETRIEVAL_DAY_OFFSET_NOT_MODEL_LEAD", "CONSOLIDATED_V4_PERCENTILE_SIGNAL",
-             "NO_VALIDATED_WATER_LEVEL_OR_OFFICIAL_ALERT", "NO_INDEPENDENT_OPERATIONAL_SKILL_EVALUATION"]);
+             "NO_VALIDATED_WATER_LEVEL_OR_OFFICIAL_ALERT", "NO_INDEPENDENT_OPERATIONAL_SKILL_EVALUATION",
+             ..(local ? ["LISFLOOD_LOCAL_RUN", "RAINFALL_FORCING_OPEN_METEO_FORECAST",
+                 "LISFLOOD_NOT_LOCALLY_CALIBRATED"] : Array.Empty<string>())]);
         var previous = await snapshots.ReadRecentAsync(station, fetchedAt, cancellationToken);
         result = Analyze(result, previous, fetchedAt);
         await snapshots.SaveAsync(result, requestUri, Convert.ToHexStringLower(SHA256.HashData(body)),

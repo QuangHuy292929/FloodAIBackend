@@ -10,10 +10,18 @@ public sealed class DirectFlowOptions
     public TimeSpan RetryAfterFailure { get; set; } = TimeSpan.FromMinutes(1);
     public TimeSpan MaxProviderUpdateAge { get; set; } = TimeSpan.FromHours(48);
 
+    /// <summary>OPEN_METEO (mặc định) hoặc LISFLOOD (service LISFLOOD cục bộ, cùng hình dạng Open-Meteo Flood API).</summary>
+    public string Engine { get; set; } = GlofasDataProvider.EngineOpenMeteo;
+    public string? LisfloodBaseUrl { get; set; }
+    public bool UsesLisflood => Engine == GlofasDataProvider.EngineLisflood;
+
     public bool PrefetchEnabled { get; set; }
     public TimeSpan PrefetchInterval { get; set; } = TimeSpan.FromMinutes(30);
 
-    public bool IsValid() => double.IsFinite(StableAbsoluteM3s) && StableAbsoluteM3s >= 0
+    public bool IsValid() => (Engine == GlofasDataProvider.EngineOpenMeteo
+            || Engine == GlofasDataProvider.EngineLisflood && Uri.TryCreate(LisfloodBaseUrl, UriKind.Absolute, out var lisflood)
+                && lisflood.Scheme is "http" or "https")
+        && double.IsFinite(StableAbsoluteM3s) && StableAbsoluteM3s >= 0
         && StableRelativeFraction is >= 0 and <= 1 && MinimumDirectionalShare is > .5 and <= 1
         && FreshFor > TimeSpan.Zero && MaxFallbackAge >= FreshFor && MaxFallbackAge <= TimeSpan.FromDays(1)
         && RetryAfterFailure > TimeSpan.Zero && MaxProviderUpdateAge > TimeSpan.Zero

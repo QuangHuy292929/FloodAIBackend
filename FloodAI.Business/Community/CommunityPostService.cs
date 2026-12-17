@@ -1,26 +1,38 @@
 using System.Globalization;
 using System.Text;
+using FloodAI.Business.Weather;
 using FloodAI.DataAccess;
 using FloodAI.DataAccess.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace FloodAI.Business.Community;
 
-public sealed class CommunityPostService(FloodAiDbContext dbContext)
+public sealed class CommunityPostService(FloodAiDbContext dbContext, WeatherSimulation simulation)
 {
     public async Task<List<CommunityArea>> GetAreasAsync(
         string? search, bool hasWeatherLocation, CancellationToken cancellationToken,
         string? parentCode = null, string? level = null)
     {
+        var simulatedAreaCodes = simulation.ForecastAreaCodes;
         var areas = await dbContext.Areas.AsNoTracking()
             .Where(area => area.IsActive && (!hasWeatherLocation ||
-                (area.WeatherLatitude != null && area.WeatherLongitude != null))
+                (area.WeatherLatitude != null && area.WeatherLongitude != null) || simulatedAreaCodes.Contains(area.Code))
                 && (parentCode == null || (area.Parent != null && area.Parent.Code == parentCode))
                 && (level == null || area.Level == level))
             .OrderBy(area => area.Name).ThenBy(area => area.Id)
             .Select(area => new CommunityArea(area.Id, area.ParentId, area.Code, area.Name, area.Level,
                 area.WeatherLatitude, area.WeatherLongitude))
             .ToListAsync(cancellationToken);
+
+        if (hasWeatherLocation)
+        {
+            for (var index = 0; index < areas.Count; index++)
+            {
+                var area = areas[index];
+                if (area.WeatherLatitude is null && simulation.FindArea(area.Code).Grid is { } grid)
+                    areas[index] = area with { WeatherLatitude = grid.Latitude, WeatherLongitude = grid.Longitude };
+            }
+        }
 
         if (string.IsNullOrWhiteSpace(search))
         {

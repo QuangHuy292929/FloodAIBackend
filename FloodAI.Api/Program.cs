@@ -98,6 +98,11 @@ builder.Services.AddOptions<WeatherCacheOptions>()
     .ValidateOnStart();
 builder.Services.AddSingleton<WeatherCache>();
 builder.Services.AddScoped<WeatherService>();
+var isDevelopment = builder.Environment.IsDevelopment();
+var simulateHaiPhong = isDevelopment && builder.Configuration.GetValue<bool>("Weather:Simulation:HaiPhongHeavyRain");
+var simulateForecastAreas = isDevelopment && builder.Configuration.GetValue<bool>("Weather:Simulation:ForecastAreasHeavyRain");
+builder.Services.AddSingleton(services => new WeatherSimulation(
+    services.GetRequiredService<ForecastLocationRegistry>(), simulateHaiPhong, simulateForecastAreas));
 builder.Services.AddHttpClient<OpenMeteoClient>(client =>
 {
     var baseUrl = builder.Configuration["Weather:BaseUrl"] ?? "https://api.open-meteo.com/";

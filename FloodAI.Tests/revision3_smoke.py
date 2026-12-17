@@ -3,13 +3,14 @@
 import argparse
 import base64
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
 import socket
 import subprocess
 import tempfile
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -398,6 +399,126 @@ def exercise_admin_users(base):
     assert login("resident")["user"] == unlocked
 
 
+def exercise_weather_simulation(working, sql):
+    sql("""
+        INSERT INTO areas (code, name, level, is_active, weather_latitude, weather_longitude)
+        VALUES ('hai_phong', 'Hai Phong', 'PROVINCE', true, 20.85, 106.68),
+               ('da_nang', 'Da Nang', 'PROVINCE', true, NULL, NULL),
+               ('ha_noi', 'Ha Noi', 'PROVINCE', true, 21.03, 105.85),
+               ('dak_lak', 'Dak Lak', 'PROVINCE', true, NULL, NULL),
+               ('hue', 'Hue', 'PROVINCE', true, NULL, NULL)
+        """)
+    areas = json.loads(sql("""
+        SELECT json_object_agg(code, id) FROM areas
+        WHERE code IN ('hai_phong', 'da_nang', 'ha_noi', 'dak_lak', 'hue')
+        """))
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8-sig"))
+    grids = {location["code"]: location["grid"] for location in registry["locations"]}
+    expected = {
+        "hai_phong": (20.85, 106.68),
+        "da_nang": (grids["nong_son"]["latitude"], grids["nong_son"]["longitude"]),
+        "ha_noi": (21.03, 105.85),
+        "dak_lak": (grids["cung_son"]["latitude"], grids["cung_son"]["longitude"]),
+    }
+    other_id = int(sql("""
+        INSERT INTO areas (code, name, level, is_active, weather_latitude, weather_longitude)
+        VALUES ('weather_control', 'Weather control', 'PROVINCE', true, 20.85, 106.68) RETURNING id
+        """))
+    def weather_path(endpoint, area_id):
+        return f"/api/v1/weather/{endpoint}?areaId={area_id}"
+
+    def weather_choices(base):
+        return {area["code"]: area for area in call(base, "/api/v1/areas?hasWeatherLocation=true")}
+
+    def rainy_amounts(forecast):
+        return tuple(hour["precipitationMm"] for hour in forecast["hourly"] if hour["precipitationMm"] > 0)
+
+    # Keep a loopback port bound without listening so a real-provider attempt fails locally.
+    with socket.socket() as unavailable:
+        unavailable.bind(("127.0.0.1", 0))
+        weather_url = f"http://127.0.0.1:{unavailable.getsockname()[1]}/"
+        config = {
+            "Weather__BaseUrl": weather_url,
+            "Weather__Simulation__HaiPhongHeavyRain": "true",
+            "Weather__Simulation__ForecastAreasHeavyRain": "true",
+        }
+        with patch.dict(os.environ, config):
+            profiles = {}
+            with app(DLL, working, "weather-simulated", weather_url) as base:
+                choices = weather_choices(base)
+                assert set(choices) == set(expected) | {"weather_control"}
+                community_areas = {area["code"]: area for area in call(base, "/api/v1/areas")}
+                assert community_areas["da_nang"]["weatherLatitude"] is None
+                assert community_areas["dak_lak"]["weatherLongitude"] is None
+
+                for code, coordinates in expected.items():
+                    area_id = areas[code]
+                    assert choices[code]["id"] == area_id
+                    assert (choices[code]["weatherLatitude"], choices[code]["weatherLongitude"]) == coordinates
+                    result = call(base, weather_path("forecast", area_id))
+                    assert result["dataOrigin"] == "SIMULATED" and not result["isStale"]
+                    assert result["areaId"] == area_id and result["sourceUrl"] == ""
+                    assert (result["latitude"], result["longitude"]) == coordinates
+                    assert len(result["hourly"]) == 168 and len(result["daily"]) == 7
+                    rainy_hours = [hour for hour in result["hourly"] if hour["precipitationMm"] > 0]
+                    assert [hour["validAt"][11:16] for hour in rainy_hours] == ["14:00", "15:00", "16:00", "17:00"]
+                    amounts = rainy_amounts(result)
+                    limits = [(20, 35), (30, 50), (30, 50), (20, 35)]
+                    assert all(low <= mm <= high for mm, (low, high) in zip(amounts, limits, strict=True))
+                    profiles[code] = amounts
+                    assert rainy_amounts(call(base, weather_path("forecast", area_id))) == amounts
+                    rain_day = rainy_hours[0]["validAt"][:10]
+                    fetched = datetime.fromisoformat(result["fetchedAt"]).astimezone(timezone(timedelta(hours=7)))
+                    expected_day = fetched.date() + timedelta(days=int(fetched.hour >= 17))
+                    assert rain_day == expected_day.isoformat()
+                    daily_rain = [(day["date"], day["precipitationMm"]) for day in result["daily"]
+                                  if day["precipitationMm"] > 0]
+                    assert daily_rain == [(rain_day, sum(amounts))]
+                    assert 100 <= sum(amounts) <= 170
+
+                    snapshot = call(base, weather_path("current", area_id))
+                    assert snapshot["dataOrigin"] == "SIMULATED" and snapshot["intervalSeconds"] == 900
+                    assert snapshot["areaId"] == area_id
+                    assert (snapshot["latitude"], snapshot["longitude"]) == coordinates
+                    valid_at = datetime.fromisoformat(snapshot["validAt"])
+                    assert valid_at.utcoffset() == timedelta(hours=7) and valid_at.minute % 15 == 0
+                    rain_hour = (valid_at - timedelta(microseconds=1)).hour + 1
+                    expected_current = dict(zip(range(14, 18), amounts, strict=True)).get(rain_hour, 0) / 4
+                    assert snapshot["precipitationMm"] == expected_current
+
+                assert len(set(profiles.values())) > 1
+                call(base, weather_path("forecast", other_id), 503)
+                call(base, weather_path("forecast", 999999), 404)
+                call(base, weather_path("forecast", areas["hue"]), 422)
+
+            with app(DLL, working, "weather-production", weather_url, environment="Production") as base:
+                assert set(weather_choices(base)) == {"hai_phong", "ha_noi", "weather_control"}
+                call(base, weather_path("forecast", areas["hai_phong"]), 503)
+                call(base, weather_path("forecast", areas["ha_noi"]), 503)
+                call(base, weather_path("forecast", areas["da_nang"]), 422)
+                call(base, weather_path("forecast", areas["dak_lak"]), 422)
+
+            os.environ["Weather__Simulation__ForecastAreasHeavyRain"] = "false"
+            with app(DLL, working, "weather-hai-phong-only", weather_url) as base:
+                assert set(weather_choices(base)) == {"hai_phong", "ha_noi", "weather_control"}
+                assert call(base, weather_path("forecast", areas["hai_phong"]))["dataOrigin"] == "SIMULATED"
+                call(base, weather_path("forecast", areas["ha_noi"]), 503)
+                call(base, weather_path("forecast", areas["da_nang"]), 422)
+
+            os.environ["Weather__Simulation__HaiPhongHeavyRain"] = "false"
+            os.environ["Weather__Simulation__ForecastAreasHeavyRain"] = "true"
+            with app(DLL, working, "weather-forecast-areas-only", weather_url) as base:
+                assert set(weather_choices(base)) == set(expected) | {"weather_control"}
+                call(base, weather_path("forecast", areas["hai_phong"]), 503)
+                # Compare the set of per-area results across launches, allowing individual coincidences.
+                new_profiles = {}
+                for code in ("da_nang", "ha_noi", "dak_lak"):
+                    forecast = call(base, weather_path("forecast", areas[code]))
+                    assert forecast["dataOrigin"] == "SIMULATED"
+                    new_profiles[code] = rainy_amounts(forecast)
+                assert any(amounts != profiles[code] for code, amounts in new_profiles.items())
+
+
 def main(ef, output):
     with tempfile.TemporaryDirectory(prefix="floodai-revision3-") as folder:
         working = Path(folder)
@@ -468,6 +589,7 @@ def main(ef, output):
                     log = (working / "revision3.log").read_text(encoding="utf-8", errors="replace")
                     print("\n".join(log.splitlines()[-65:]))
                     raise
+            exercise_weather_simulation(working, sql)
             migrate(ASSIGNMENTS)
             for table in LEGACY_TABLES:
                 assert sql(f"SELECT count(*) FROM public.{table}") == "0"
@@ -485,7 +607,7 @@ def main(ef, output):
             migrate(REMOVAL)
             assert sql("SELECT to_regclass('public.observations') IS NULL") == "t"
             print(f"Passed: PostgreSQL upgrade/rollback/reapply, DB publication, OpenAPI compatibility "
-                  f"({operation_count} operations), HTTP authorization, follows, scoped moderation and admin users.")
+                  f"({operation_count} operations), HTTP authorization, follows, scoped moderation, admin users and simulated weather.")
         finally:
             run("pg_ctl", "stop", "-D", str(db), "-m", "fast", "-w")
 

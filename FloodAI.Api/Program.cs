@@ -9,6 +9,7 @@ using FloodAI.Business.Catalog.Admin;
 using FloodAI.Business.Community;
 using FloodAI.Business.Forecasting;
 using FloodAI.Business.Follows;
+using FloodAI.Business.Moderation;
 using FloodAI.Business.Weather;
 using FloodAI.DataAccess;
 using FloodAI.DataAccess.Entities;
@@ -109,6 +110,19 @@ builder.Services.AddHttpClient<OpenMeteoClient>(client =>
     client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/", UriKind.Absolute);
     client.Timeout = TimeSpan.FromSeconds(8);
 });
+var moderationUrl = builder.Configuration["ContentModeration:BaseUrl"];
+if (string.IsNullOrWhiteSpace(moderationUrl))
+{
+    builder.Services.AddSingleton<IContentModerationClient, DisabledContentModerationClient>();
+}
+else
+{
+    builder.Services.AddHttpClient<IContentModerationClient, ContentModerationClient>(client =>
+    {
+        client.BaseAddress = new Uri(moderationUrl.TrimEnd('/') + "/", UriKind.Absolute);
+        client.Timeout = TimeSpan.FromSeconds(3);
+    });
+}
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;

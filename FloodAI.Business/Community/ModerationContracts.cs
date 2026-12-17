@@ -19,6 +19,9 @@ public sealed record ModerationQueueItem(
     string Kind, long Id, long? ParentPostId, long AreaId, CommunityAuthor Author,
     string? Title, string Content, IReadOnlyList<CommunityMedia> Media);
 
+public sealed record AssessedQueueItem(ModerationQueueItem Item, FloodAI.Business.Moderation.ContentAssessment? Assessment,
+    FloodAI.Business.Moderation.DataCrossCheck? DataCheck, string VerificationLevel);
+
 public sealed record ModerationHistoryItem(
     long Id, long AdminId, long? PostId, long? CommentId, string Action, string? Reason, DateTimeOffset CreatedAt);
 

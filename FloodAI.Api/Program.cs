@@ -86,9 +86,11 @@ builder.Services.AddSingleton<DirectFlowForecastService>();
 builder.Services.AddHostedService<ForecastPrefetchService>();
 builder.Services.AddHttpClient(DirectFlowForecastService.ClientName, client =>
 {
-    var baseUrl = (builder.Environment.IsDevelopment() ? builder.Configuration["FlowForecast:BaseUrl"] : null)
+    var flowOptions = builder.Configuration.GetSection("FlowForecast").Get<DirectFlowOptions>() ?? new();
+    var baseUrl = flowOptions.UsesLisflood ? flowOptions.LisfloodBaseUrl
+        : (builder.Environment.IsDevelopment() ? builder.Configuration["FlowForecast:BaseUrl"] : null)
         ?? "https://flood-api.open-meteo.com/";
-    client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/", UriKind.Absolute);
+    client.BaseAddress = new Uri(baseUrl!.TrimEnd('/') + "/", UriKind.Absolute);
     client.Timeout = TimeSpan.FromSeconds(8);
     client.MaxResponseContentBufferSize = 256 * 1024;
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });

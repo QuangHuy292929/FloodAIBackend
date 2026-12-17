@@ -30,6 +30,27 @@ public sealed class DirectFlowForecastTests
     }
 
     [Fact]
+    public async Task LisfloodEngineKeepsContractAndLabelsSource()
+    {
+        using var fixture = new ForecastFixture(options: new()
+        {
+            Engine = GlofasDataProvider.EngineLisflood, LisfloodBaseUrl = "http://127.0.0.1:8090/"
+        });
+        var forecast = await fixture.Service.GetAsync("nong_son", default);
+        Assert.Equal("LISFLOOD_LOCAL", forecast.Source);
+        Assert.Equal("lisflood_forecast", forecast.SourceProduct);
+        Assert.Equal("LISFLOOD_LOCAL", forecast.SourceDetails.Provider);
+        Assert.Equal(8, forecast.Predictions.Count);
+        Assert.Contains("LISFLOOD_LOCAL_RUN", forecast.Limitations);
+        Assert.Equal("glofas_v4:15.725:108.025", forecast.Grid.Id);
+        Assert.True(new DirectFlowOptions { Engine = "LISFLOOD", LisfloodBaseUrl = "http://localhost:8090" }.IsValid());
+        Assert.False(new DirectFlowOptions { Engine = "LISFLOOD" }.IsValid());
+        Assert.False(new DirectFlowOptions { Engine = "OTHER" }.IsValid());
+        var again = await fixture.Service.GetAsync("nong_son", default);
+        Assert.Equal(forecast.SnapshotId, again.SnapshotId);
+    }
+
+    [Fact]
     public async Task FetchVerifiesSourceAndCoalescesAndArchivesSuccessfulRetrieval()
     {
         using var fixture = new ForecastFixture();
@@ -346,11 +367,12 @@ public sealed class DirectFlowForecastTests
     {
         private readonly MemoryCache cache = new(new MemoryCacheOptions());
 
-        public ForecastFixture(ForecastLocationRegistry? registry = null)
+        public ForecastFixture(ForecastLocationRegistry? registry = null, DirectFlowOptions? options = null)
         {
             Provider = new FakeProvider(Clock);
             Service = new DirectFlowForecastService(new Factory(Provider), Clock, cache,
-                new FlowForecastSnapshotStore(SnapshotRoot), NullLogger<DirectFlowForecastService>.Instance, registry: registry);
+                new FlowForecastSnapshotStore(SnapshotRoot), NullLogger<DirectFlowForecastService>.Instance,
+                options is null ? null : Microsoft.Extensions.Options.Options.Create(options), registry);
         }
 
         public MutableClock Clock { get; } = new();

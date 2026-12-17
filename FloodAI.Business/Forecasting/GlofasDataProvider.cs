@@ -14,6 +14,10 @@ public sealed class GlofasDataProvider(IHttpClientFactory clients, TimeProvider 
     public const string Source = "OPEN_METEO_GLOFAS";
     public const string ModelVersion = "glofas_v4";
     public const string ForecastProduct = "forecast_v4";
+    public const string EngineOpenMeteo = "OPEN_METEO";
+    public const string EngineLisflood = "LISFLOOD";
+    public const string LisfloodSource = "LISFLOOD_LOCAL";
+    public const string LisfloodProduct = "lisflood_forecast";
     public const string HistoryProduct = "consolidated_v4";
     private const int ForecastDays = 8;
     private const string MetadataPath = "data/glofas_forecast_v4/static/meta.json";
